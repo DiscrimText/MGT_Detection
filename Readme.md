@@ -79,6 +79,6 @@ To perform machine generated text detection use the following scripts available 
    ```bash
    python Classifier.py --datasets_dir path_to_your_datasets_folder
    ```
-Replace path_to_your_datasets_folder with the actual path to your datasets folder containing performance and naturalness scores and perturbation discrepancy.
+Replace path_to_your_datasets_folder with the actual path to your datasets folder containing performance, naturalness scores and perturbation discrepancy.
 
 
