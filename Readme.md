@@ -60,7 +60,7 @@ The folder you download from script contains the test datasets for **ChatGPT3.5*
 
 ### 1. **Naturalness, Prediction Accuracy and Perturbation Discrepancy Computing**
    - **Naturalness:** Evaluate the naturalness scores for these text snippets using the N-gram model.
-   - **Prediction Accuracy:** Calculate the token-level accuracy from text Generation Models(ChatGPT3.5 and Claude2).
+   - **Prediction Accuracy:** Calculate the token-level accuracy from text complete models(ChatGPT3.5 and Claude2) using prompts.
    - **Perturbation Discrepancy:** Compute the difference of Log probability before and after the perturbation of text(ChatGPT3.5 and Claude2).
 
 ### 2. **Training and Testing the Classifier**
