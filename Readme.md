@@ -18,14 +18,7 @@ Download the N-gram text data to train the N-gram model using this link: [N-gram
 ```bash
 python ngram_dataset.py --output_folder <path_to_output_folder>
 ```
-
-### 2. `Training N-gram model`
-This folder contains the data used to train the n-gram model. It includes various text files:
-
-- Example files: `file1.txt`, `file2.txt`, etc.
-To train the N-gram model, you can use the code provided in the [Ngram Model](https://github.com/DiscrimText/MGT_Detection/tree/main/Source_code/n-gram_chachelm) repository. Follow the instructions in the repository to preprocess the data and train the model.
-
-### 4. `Downloading the Datasets`
+### 2. `Downloading the Datasets`
 
 ```bash
 python Data_download.py --output_folder <path_to_output_folder>
@@ -43,7 +36,22 @@ Test Dataset (for text Completion Models)
         └── ...
 ```
 
-### 3. `Test Dataset (for Text Completion )`
+
+### 2. `Compute naturalness using N-gram model`
+To train the N-gram model use n-gram training dataset. It includes various text files:
+
+- Example files: `file1.txt`, `file2.txt`, etc.
+To train the N-gram model and compute the naturalness, you can use the code provided in the [Ngram Model](https://github.com/DiscrimText/MGT_Detection/tree/main/Source_code/n-gram_chachelm) repository. Follow the instructions in the repository to preprocess the data and train the model and compute naturalness of text.
+
+### 3. `Adding Perturbation`
+Adding perturbation to text using this command
+```bash
+python perturbation.py path/to/input_folder --output_folder path/to/output_folder \
+--n_perturb 3 --span_length 2 --mask_pct 0.4 --model t5-large
+```
+
+
+### 4. `Test Dataset (for Text Completion )`
 
 The folder you download from script contains the test datasets for **ChatGPT3.5**. The test data is split into two categories:
 
@@ -71,6 +79,6 @@ To perform machine generated text detection use the following scripts available 
    ```bash
    python Classifier.py --datasets_dir path_to_your_datasets_folder
    ```
-Replace path_to_your_datasets_folder with the actual path to your datasets folder containing performance and naturalness scores.
+Replace path_to_your_datasets_folder with the actual path to your datasets folder containing performance and naturalness scores and perturbation discrepancy.
 
 
