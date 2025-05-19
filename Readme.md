@@ -79,7 +79,9 @@ After adding perturbation use the same commands to compute log probability of pe
 
 #### 3. `Performance`
 
-You can compute the performace of text by using text complete model e.g Chatgpt-3.5 and Claude 2
+- Compute performance using text completion models like ChatGPT-3.5 and Claude 2.
+- Provide incomplete text as prompts to the models and ask them to complete it.
+- Evaluate the prediction accuracy of the model's completions and use the scores as feature(performance) for text detection.
 
 ## Steps for Machine Generated Text Detection
 
