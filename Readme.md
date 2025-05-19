@@ -1,5 +1,4 @@
-# DiscrimText: A Multi-Feature Framework for Enhanced Detection of Machine-Generated Text
-
+# Detecting Machine-Generated Text with Naturalness and Data Complete Performance
 ![Framework_overview](DiscrimText_Overview.PNG)
 
 
