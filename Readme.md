@@ -12,12 +12,14 @@ DiscrimText is a novel approach for detecting machine-generated text (MGT) produ
 
 This repository contains instructions on how to classify Machine generated text with **DiscrimText**, including how to access the dataset.
   
-### 1. `Downloading the n-gram training Datasets`
+## Downloading Dataset for training n-gram model and testing dataset
+
+### 1. `n-gram training Datasets`
 Download the N-gram text data to train the N-gram model using this link: [N-gram Text Data](https://drive.google.com/file/d/14HJJzGIT5aQDSpQ6l96k1iYUdDZIEe5R/view?usp=sharing)
 ```bash
 python ngram_dataset.py --output_folder <path_to_output_folder>
 ```
-### 2. `Downloading the Datasets`
+### 2. `testing Datasets`
 
 ```bash
 python Data_download.py --output_folder <path_to_output_folder>
