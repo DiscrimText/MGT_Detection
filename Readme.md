@@ -3,7 +3,7 @@
 ![Framework_overview](DiscrimText_Overview.PNG)
 
 
-DiscrimText is a novel approach for detecting machine-generated text (MGT) produced by large language models (LLMs) like ChatGPT, Claude. Unlike traditional detection methods that rely on isolated linguistic features or simple probabilistic metrics, DiscrimText integrates three key features to improve detection performance:
+DiscrimText is a novel approach for detecting machine-generated text (MGT) produced by large language models (LLMs). Unlike traditional detection methods that rely on isolated linguistic features or simple probabilistic metrics, DiscrimText integrates three key features to improve detection performance:
 
 - **Naturalness**: Quantifies the linguistic predictability of the text.
 - **Prediction Accuracy**: Measures the Prediction Accuracy of text-completion models on the text.
