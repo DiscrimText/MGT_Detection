@@ -54,18 +54,12 @@ To train the N-gram model use n-gram training dataset. It includes various text 
 To train the N-gram model and compute the naturalness, you can use the code provided in the [Ngram Model](https://github.com/DiscrimText/MGT_Detection/tree/main/Source_code/n-gram_chachelm) repository. Follow the instructions in the repository to preprocess the data and train the model and compute naturalness of text.
 
 #### 2. `Compute Perturbation` 
-Compute the log probability of the text using the following commands.
+Compute the log probability of the text using the following command.
 
-For Chatgpt
 ```bash
-python Text_logprobability.py /path/to/text/files --model gpt-3.5-turbo --model_type chatgpt --output_file chatgpt_log_probs.json
-
+python text_logprob_combined.py /path/to/text/files --output logProb_results.xlsx
 ```
-For Claude 
-```bash
-python Text_logprobability.py /path/to/text/files --model claude-2 --model_type claude2 --output_file claude_log_probs.json
 
-```
 
 
 ##### `Adding Perturbation`
