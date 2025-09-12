@@ -1,6 +1,5 @@
 #include "ngram.h"
 
-
 Ngram::Ngram(const string& ngramFile,
              const int order,
              const int beam_size)
@@ -266,3 +265,4 @@ float Ngram::GetProbability(const string& prefix, const string& token, const boo
     // the default value for the unknow n-grams
     return m_unk_prob;
 }
+
