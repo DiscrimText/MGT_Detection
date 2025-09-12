@@ -6,7 +6,6 @@
 #include <vector>
 #include <set>
 #include <ctime>
-
 #include "utility.h"
 #include "data.h"
 
@@ -72,4 +71,5 @@ private:
     void ReadScope(const string& scope_file_name);
 };
 #endif
+
 
