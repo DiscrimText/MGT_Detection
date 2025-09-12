@@ -1,7 +1,7 @@
 from datasets import load_dataset
 import os
 
-# List of splits to check
+# List of split to check
 splits = ['WikiMIA_length32', 'WikiMIA_length64', 'WikiMIA_length128', 'WikiMIA_length256']
 
 # Function to save text files based on the label
