@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-
 from sys import argv
 from math import sqrt
 
@@ -50,4 +49,5 @@ else:
     print 'N:', N
     print 'Greater:', greater_number
     print 'Less:', less_number
+
 
