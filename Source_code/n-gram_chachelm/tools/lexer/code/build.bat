@@ -1,4 +1,3 @@
-
 mkdir -p jar
 
 rm pom.xml; ln -s xml/lexjava.pom.xml pom.xml
@@ -35,3 +34,4 @@ mvn package
 mv target/TagCDir-1.0.jar jar
 
 rm -r target dependency-reduced-pom.xml
+
