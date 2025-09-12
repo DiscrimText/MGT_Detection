@@ -1,4 +1,3 @@
-
 mkdir -p results/entropy/sample_project
 
 # test without cache
@@ -23,4 +22,5 @@ mkdir -p results/entropy/sample_project/3grams.window.cache.ngram.order.5000.dyn
 cat data/sample_project/fold*.log > results/entropy/sample_project/3grams.window.cache.ngram.order.5000.dynamic.lambda.log
 ./scripts/cal_entropy.py results/entropy/sample_project/3grams.window.cache.ngram.order.5000.dynamic.lambda.log > results/entropy/sample_project/3grams.window.cache.ngram.order.5000.dynamic.lambda.entropy
 mv data/sample_project/fold*.test.* results/entropy/sample_project/3grams.window.cache.ngram.order.5000.dynamic.lambda.results
+
 
