@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-
 from sys import argv
 
 def get_value(line):
@@ -22,4 +21,5 @@ while True:
         count += 1
 
 print 'Entropy:\t%.2f' % (total / count)
+
 
