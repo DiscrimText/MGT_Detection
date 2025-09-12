@@ -5,7 +5,6 @@
 #include <fstream>
 #include <vector>
 #include <ctime>
-
 #include <math.h>
 
 #include "utility.h"
@@ -84,4 +83,5 @@ private:
     vector<map<string, map<string, float> > > m_ngrams_map;
 };
 #endif
+
 
