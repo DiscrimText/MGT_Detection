@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-
 from sys import argv
 
 fin = open(argv[1])
@@ -25,4 +24,5 @@ while True:
             pass
 
 print >> fout, '\n'.join(list(identifiers))
+
 
