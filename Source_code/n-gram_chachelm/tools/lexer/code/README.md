@@ -10,7 +10,6 @@ Binary file: [Transcriptor.jar](https://dl.dropboxusercontent.com/u/15553400/Tra
 
 Once program finished, you will find a file with suffix name `.java.token` for each `.java` file.
 
-
 # How to modify
 
 If you don't like default token names, you could modify `Java.g4` by yourself. There are three kinds of rules in grammar. 
@@ -30,3 +29,4 @@ cd ..
 mvn package
 ```
 Then you will find the `jar` file in `target/` folder.
+
