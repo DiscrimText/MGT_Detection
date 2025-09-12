@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-
 import os
 import sys
 import nltk
@@ -83,3 +82,4 @@ if __name__ == '__main__':
         sys.exit()
 
     walk_dir(sys.argv[1], sys.argv[2])
+
