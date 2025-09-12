@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-
 from sys import argv
 
 def get_value(line):
@@ -40,4 +39,5 @@ print argv[2], 'improves over', argv[1]
 print 'averaged:', (total2-total1)/count
 print 'min:', min_improve
 print 'max:', max_improve
+
 
