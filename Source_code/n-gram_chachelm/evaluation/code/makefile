@@ -24,3 +24,4 @@ $(EXE): $(OBJ)
 .PHONY: clean
 clean:
 	 -rm -f core *.o
+
