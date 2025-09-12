@@ -3,7 +3,6 @@
 #include "suggestion.h"
 
 using namespace std;
-
 string copy_right = "\n\
 =========================================================\n\
 Author: Zhaopeng Tu\n\
@@ -71,4 +70,5 @@ int main(int argc, const char* argv[])
         
 	return 0;
 }
+
 
