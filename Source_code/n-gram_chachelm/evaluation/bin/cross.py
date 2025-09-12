@@ -3,7 +3,6 @@
 import os
 import sys
 
-
 def cross(input_file_dir, fold_num, options, order):
     pipes = [os.pipe() for i in xrange(fold_num)]
     
