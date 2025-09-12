@@ -2,7 +2,7 @@ import gdown
 import os
 import argparse
 
-# === Argument Parser ===
+# == Argument Parser ==
 parser = argparse.ArgumentParser(description='Download a file from Google Drive.')
 parser.add_argument('--output_dir', type=str, required=True, help='Output folder path')
 args = parser.parse_args()
