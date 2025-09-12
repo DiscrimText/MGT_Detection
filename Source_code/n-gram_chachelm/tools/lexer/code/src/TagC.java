@@ -9,6 +9,7 @@ import org.antlr.v4.runtime.CommonTokenStream;
 import org.antlr.v4.runtime.Token;
 import org.apache.commons.io.FileUtils;
 
+
 public class TagC {
 
 	public static String[] buildTable() throws Exception {
@@ -58,3 +59,4 @@ public class TagC {
 		}
 	}
 }
+
