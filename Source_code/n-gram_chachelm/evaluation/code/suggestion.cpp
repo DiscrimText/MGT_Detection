@@ -399,3 +399,4 @@ void Suggestion::ReadScope(const string& scope_file_name)
         }
     }
 }
+
