@@ -14,7 +14,7 @@ class TextPerturbator:
         self.model = AutoModelForSeq2SeqLM.from_pretrained(model_name).to(DEVICE)
         self.tokenizer = AutoTokenizer.from_pretrained(model_name)
         self.mask_string = '<<<mask>>>'
-        
+
     def tokenize_and_mask(self, text, span_length=2, pct=0.3):
         tokens = text.split()
         buffer_size = 1  # Words around mask to avoid overlapping
