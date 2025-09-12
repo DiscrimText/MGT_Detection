@@ -2,7 +2,6 @@
  [The "BSD licence"]
  Copyright (c) 2013 Terence Parr, Sam Harwell
  All rights reserved.
-
  Redistribution and use in source and binary forms, with or without
  modification, are permitted provided that the following conditions
  are met:
@@ -1026,3 +1025,4 @@ COMMENT
 LINE_COMMENT
     :   '//' ~[\r\n]* -> skip
     ;
+
