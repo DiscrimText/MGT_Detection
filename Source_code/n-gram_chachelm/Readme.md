@@ -1,4 +1,4 @@
-# Computation of Naturalnes (same as Ray et al.)
+# Computation of Naturalness (same as Ray et al.)
 
 ## Table of Contents
 
