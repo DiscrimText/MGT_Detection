@@ -1,4 +1,3 @@
-
 mkdir -p results/suggestion/sample_project
 
 # test without cache
@@ -23,5 +22,6 @@ mkdir -p results/suggestion/sample_project/window.cache.order10.5000.dynamic.lam
 cat data/sample_project/fold*.log > results/suggestion/sample_project/window.cache.order10.5000.dynamic.lambda.log
 ./scripts/cal_accuracy.py results/suggestion/sample_project/window.cache.order10.5000.dynamic.lambda.log > results/suggestion/sample_project/window.cache.order10.5000.dynamic.lambda.accuracy
 mv data/sample_project/fold*.test.* results/suggestion/sample_project/window.cache.order10.5000.dynamic.lambda.results/suggestion
+
 
 
