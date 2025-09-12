@@ -6,7 +6,7 @@ import anthropic
 import pandas as pd
 from tqdm import tqdm
 
-# API Keys
+# Add API Keys
 OPENAI_API_KEY = "your-openai-api-key"
 ANTHROPIC_API_KEY = "your-anthropic-api-key"
 
