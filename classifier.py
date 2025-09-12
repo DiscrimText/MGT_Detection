@@ -6,7 +6,7 @@ from sklearn.model_selection import train_test_split
 from sklearn.metrics import accuracy_score, roc_auc_score, confusion_matrix
 import os
 
-# Define the relative file paths (only using ChatGPT and Claude datasets)
+# Define the relative file path (only using ChatGPT and Claude datasets)
 datasets = {
     "chatgpt": os.path.join("datasets", "chatgpt.xlsx"),
     "claude": os.path.join("datasets", "claude.xlsx")
