@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-
 from sys import argv, exit
 from random import shuffle
 
@@ -19,4 +18,5 @@ if __name__=='__main__':
     shuffle(lines)
     
     print >> open(argv[1], 'w'), '\n'.join(lines)
+
 
