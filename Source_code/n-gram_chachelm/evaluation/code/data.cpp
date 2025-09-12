@@ -1,6 +1,7 @@
 #include "data.h"
 
 //the necessary parameters
+
 string Data::INPUT_FILE;
 string Data::NGRAM_FILE;
 string Data::OUTPUT_FILE;
@@ -293,3 +294,4 @@ void Data::Show()
     cout << "\n\n" << endl;
 
 }
+
