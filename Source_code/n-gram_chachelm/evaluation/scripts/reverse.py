@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-
 from sys import argv, exit
 
 info = '''
@@ -18,4 +17,5 @@ if __name__=='__main__':
     lines.reverse()
     
     print >> open(argv[1], 'w'), '\n'.join(lines)
+
 
