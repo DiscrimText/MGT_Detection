@@ -96,7 +96,7 @@ python back_translation_similarity.py /path/to/input/folder/input_dataset.xlsx /
 ##### 2. `For Code`
 To compute the Back-Translation Similarity between an original code and its back-translated version, use the following command.
 ```bash
-python back_translation_similarity.py /path/to/input/folder/input_dataset.xlsx /path/to/output/folder/output_results.xlsx
+python Back_translation_Similarity_code.py /path/to/input_file.xlsx /path/to/output_file.xlsx
 ```
 ## Steps for Machine Generated Text Detection
 
