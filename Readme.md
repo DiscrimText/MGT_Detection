@@ -83,6 +83,8 @@ After adding perturbation use the same commands to compute log probability of pe
 - Provide incomplete text as prompts to the models and ask them to complete it.
 - Evaluate the prediction accuracy of the model's completions and use the scores as feature(performance) for text detection.
 
+#### 4. `Similarity`
+
 ## Steps for Machine Generated Text Detection
 
 ### 1. **Naturalness, Prediction Accuracy and Perturbation Discrepancy Computing**
