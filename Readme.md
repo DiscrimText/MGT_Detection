@@ -87,8 +87,14 @@ After adding perturbation use the same commands to compute log probability of pe
 - Provide incomplete text as prompts to the models and ask them to complete it.
 - Evaluate the prediction accuracy of the model's completions and use the scores as feature(performance) for text detection.
 
-#### 4. `Similarity`
+#### 4. `Back-Translation Similarity`
+##### 1. `For Text`
 To compute the Back-Translation Similarity between an original text and its back-translated version, use the following command.
+```bash
+python back_translation_similarity.py /path/to/input/folder/input_dataset.xlsx /path/to/output/folder/output_results.xlsx
+```
+##### 2. `For Code`
+To compute the Back-Translation Similarity between an original code and its back-translated version, use the following command.
 ```bash
 python back_translation_similarity.py /path/to/input/folder/input_dataset.xlsx /path/to/output/folder/output_results.xlsx
 ```
