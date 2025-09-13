@@ -45,14 +45,14 @@ for dataset_name, file_path in datasets.items():
     # Load the dataset
     data = pd.read_excel(file_path)
 
-    # Select relevant columns (Token-level Accuracy, Naturalness, Perturbation Discrepancy, and Source)
-    data_filtered = data[['Token-level Accuracy', 'Naturalness', 'Perturbation Discrepancy', 'Source']]
+    # Select relevant columns (Token-level Accuracy, Naturalness, Perturbation Discrepancy, Source, Back-Translation Similarity, and Complexity)
+    data_filtered = data[['Token-level Accuracy', 'Naturalness', 'Perturbation Discrepancy', 'Back-Translation Similarity', 'Complexity', 'Source']]
 
     # Filter for HCT and MGT labels in the 'Source' column
     data_filtered = data_filtered[data_filtered['Source'].isin(['HCT', 'MGT'])]
 
     # Prepare the input features (X) and output target (y)
-    X = data_filtered[['Token-level Accuracy', 'Naturalness', 'Perturbation Discrepancy']]
+    X = data_filtered[['Token-level Accuracy', 'Naturalness', 'Perturbation Discrepancy', 'Back-Translation Similarity', 'Complexity']]
     y = data_filtered['Source']
 
     # Encode the categorical target variable (HCT, MGT)
