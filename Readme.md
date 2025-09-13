@@ -107,7 +107,7 @@ flesch_kincaid_complexity.py /path/to/input/folder --output_folder /path/to/outp
 ##### 2. `For Code Cyclomatic Complexity`
 To compute the Cyclomatic Complexity of code use the following command
 ```bash
-python compute_complexity.py /path/to/input/folder --output_folder /path/to/output/folder
+python Cyclomatic_Complexity.py.py /path/to/input/folder --output_folder /path/to/output/folder
 
 ```
 ## Steps for Machine Generated Text Detection
