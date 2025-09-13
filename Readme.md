@@ -98,16 +98,17 @@ To compute the Back-Translation Similarity between an original code and its back
 ```bash
 python Back_translation_Similarity_code.py /path/to/input_file.xlsx /path/to/output_file.xlsx
 ```
-#### 4. `Complexity`
+#### 5. `Complexity`
 ##### 1. `For Text Flesch-Kincaid Complexity`
 To compute the Flesch-Kincaid Complexity of text use the following command.
 ```bash
-flesch_kincaid_complexity.py <input_folder_path> <output_file_path>
+flesch_kincaid_complexity.py /path/to/input/folder --output_folder /path/to/output/folder
 ```
 ##### 2. `For Code Cyclomatic Complexity`
 To compute the Cyclomatic Complexity of code use the following command
 ```bash
-python Back_translation_Similarity_code.py /path/to/input_file.xlsx /path/to/output_file.xlsx
+python compute_complexity.py /path/to/input/folder --output_folder /path/to/output/folder
+
 ```
 ## Steps for Machine Generated Text Detection
 
