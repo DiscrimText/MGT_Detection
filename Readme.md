@@ -116,8 +116,11 @@ python Cyclomatic_Complexity.py.py /path/to/input/folder --output_folder /path/t
 
 ### 1. **Naturalness, Prediction Accuracy and Perturbation Discrepancy Computing**
    - **Naturalness:** Naturalness score computed with the N-gram model.
-   - **Prediction Accuracy:** Performance score get from text complete models e.g ChatGPT3.5 and Claude2.
-   - **Perturbation Discrepancy:** Perturbation Discrepancy values Computed with the difference of Log probability before and after the perturbation of text(ChatGPT3.5 and Claude2).
+   - **Prediction Accuracy:** Performance score get from data complete models e.g ChatGPT3.5 and Claude2.
+   - **Perturbation Discrepancy:** Perturbation Discrepancy values computed with the difference of Log probability before and after the perturbation of data (ChatGPT3.5 and Claude2).
+   - **Back-Translation Similarity:** Similarity of the Data's meaning after translating it to another language and back to the original language.
+   - **Text Complexity:** Text complexity evaluated using readability scores such as Flesch-Kincaid(for text) and Cyclomatic Complexity(for code).
+
 
 ### 2. **Training and Testing the Classifier**
     - Combine performance metrics and naturalness scores and perturbation discrepency metric.
