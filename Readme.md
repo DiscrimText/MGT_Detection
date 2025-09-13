@@ -62,13 +62,19 @@ python text_logprob_combined.py /path/to/text/files --output logProb_results.xls
 
 
 
-##### `Adding Perturbation`
+#### `Adding Perturbation`
+##### 1 `Adding Text Perturbation`
 Adding perturbation to text using this command
 ```bash
-python perturbation.py path/to/input_folder --output_folder path/to/output_folder \
---n_perturb 3 --span_length 2 --mask_pct 0.4 --model t5-large
+python perturbation.py path/to/input_folder --output_folder path/to/output_folder --n_perturb 3 --span_length 2 --mask_pct 0.4 --model t5-large
 ```
 After adding perturbation use the same commands to compute log probability of perturbated text
+##### 2 `Adding Code Perturbation`
+Adding perturbation to text using this command
+```bash
+python Code_perturbator.py /path/to/input/folder --output_folder /path/to/output/folder --n_perturbations 50 --alpha 0.5 --beta 0.5 --lambda_spaces 3 --lambda_newlines 2
+```
+After adding perturbation use the same commands to compute log probability of perturbated code
 
 
 #### 3. `Performance`
