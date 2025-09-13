@@ -14,7 +14,7 @@ This repository contains instructions on how to classify Machine generated text 
   
 ### Downloading Dataset for training n-gram model and testing dataset
 <p align="left">
-    <img src="dataset_stucture.PNG" alt="TestingDataset" width="300">
+    <img src="dataset_structure.PNG" alt="TestingDataset" width="300">
 </p>
 
 #### 1. `N-gram training Datasets`
