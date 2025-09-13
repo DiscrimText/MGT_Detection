@@ -1,4 +1,4 @@
-# Detecting Machine-Generated Text with Naturalness and Data Complete Performance
+# Detecting Machine-Generated Text with Data Naturalness and Data Complete Performance
 ![Framework_overview](Overview.PNG)
 
 
@@ -84,7 +84,10 @@ After adding perturbation use the same commands to compute log probability of pe
 - Evaluate the prediction accuracy of the model's completions and use the scores as feature(performance) for text detection.
 
 #### 4. `Similarity`
-
+To compute the Back-Translation Similarity between an original text and its back-translated version, use the following command.
+```bash
+python back_translation_similarity.py /path/to/input/folder/input_dataset.xlsx /path/to/output/folder/output_results.xlsx
+```
 ## Steps for Machine Generated Text Detection
 
 ### 1. **Naturalness, Prediction Accuracy and Perturbation Discrepancy Computing**
