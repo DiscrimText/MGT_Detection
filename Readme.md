@@ -72,7 +72,7 @@ python Code_log_Probability.py /path/to/python/files --output code_results.xlsx
 ##### 1 `Adding Text Perturbation`
 Adding perturbation to text using this command
 ```bash
-python perturbation.py path/to/input_folder --output_folder path/to/output_folder --n_perturb 3 --span_length 2 --mask_pct 0.4 --model t5-large
+python Text_perturbator.py path/to/input_folder --output_folder path/to/output_folder --n_perturb 3 --span_length 2 --mask_pct 0.4 --model t5-large
 ```
 After adding perturbation use the same commands to compute log probability of perturbated text
 ##### 2 `Adding Code Perturbation`
