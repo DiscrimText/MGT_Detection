@@ -60,7 +60,7 @@ To train the N-gram model and compute the naturalness, you can use the code prov
 Compute the log probability of the text using the following command.
 
 ```bash
-python text_logprob_combined.py /path/to/text/files --output text_results.xlsx
+python Text_logprob_combined.py /path/to/text/files --output text_results.xlsx
 ```
 #### 1. `Code`
 Compute the log probability of the Code using the following command.
