@@ -123,7 +123,7 @@ python Cyclomatic_Complexity.py /path/to/input/folder --output_folder /path/to/o
 
 
 ### 2. **Training and Testing the Classifier**
-    - Combine performance metrics and naturalness scores and perturbation discrepency metric.
+    - Combine Naturalness score, Prediction Accuracy, Perturbation Discrepancy, Back Similarity and Complexity metrics.
     - Train an SVM classifier to distinguish between HCT and MGT.
 To perform machine generated text detection use the following scripts available in the repository:
 
