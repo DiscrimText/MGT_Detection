@@ -114,7 +114,7 @@ python Cyclomatic_Complexity.py /path/to/input/folder --output_folder /path/to/o
 ```
 ## Steps for Machine Generated Text Detection
 
-### 1. **Naturalness, Prediction Accuracy and Perturbation Discrepancy Computing**
+### 1. **Naturalness, Prediction Accuracy, Perturbation Discrepancy, Back Similarity and Complexity Computing**
    - **Naturalness:** Naturalness score computed with the N-gram model.
    - **Prediction Accuracy:** Performance score get from data complete models e.g ChatGPT3.5 and Claude2.
    - **Perturbation Discrepancy:** Perturbation Discrepancy values computed with the difference of Log probability before and after the perturbation of data (ChatGPT3.5 and Claude2).
