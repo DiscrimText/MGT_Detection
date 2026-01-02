@@ -56,31 +56,20 @@ To train the N-gram model use N-gram training dataset. It includes various text 
 To train the N-gram model and compute the naturalness, you can use the code provided in the [Ngram Model](https://github.com/DiscrimText/MGT_Detection/tree/main/Source_code/n-gram_chachelm) repository. Follow the instructions in the repository to preprocess the data and train the model and compute naturalness of text.
 
 ### 2. `Compute Perturbation Discrepancy` 
-#### 1. `Text` 
 Compute the log probability of the text using the following command.
 
 ```bash
 python Text_log_probability.py /path/to/text/files --output text_results.xlsx
 ```
-#### 1. `Code`
-Compute the log probability of the Code using the following command.
-```bash
-python Code_log_Probability.py /path/to/python/files --output code_results.xlsx
-```
+
 
 #### `Adding Perturbation`
-##### 1 `Adding Text Perturbation`
 Adding perturbation to text using this command
 ```bash
 python Text_perturbator.py path/to/input_folder --output_folder path/to/output_folder --n_perturb 3 --span_length 2 --mask_pct 0.4 --model t5-large
 ```
 After adding perturbation use the same commands to compute log probability of perturbated text
-##### 2 `Adding Code Perturbation`
-Adding perturbation to text using this command
-```bash
-python Code_perturbator.py /path/to/input/folder --output_folder /path/to/output/folder --n_perturbations 50 --alpha 0.5 --beta 0.5 --lambda_spaces 3 --lambda_newlines 2
-```
-After adding perturbation use the same commands to compute log probability of perturbated code
+
 
 
 #### 3. `Performance`
@@ -90,28 +79,17 @@ After adding perturbation use the same commands to compute log probability of pe
 - Evaluate the prediction accuracy of the model's completions and use the scores as feature(performance) for text detection.
 
 #### 4. `Back-Translation Similarity`
-##### 1. `For Text`
 To compute the Back-Translation Similarity between an original text and its back-translated version, use the following command.
 ```bash
 python Back_translation_similarity_text.py /path/to/input/folder/input_dataset.xlsx /path/to/output/folder/output_results.xlsx
 ```
-##### 2. `For Code`
-To compute the Back-Translation Similarity between an original code and its back-translated version, use the following command.
-```bash
-python Back_translation_similarity_code.py /path/to/input_file.xlsx /path/to/output_file.xlsx
-```
+
 #### 5. `Complexity`
-##### 1. `For Text Flesch-Kincaid Complexity`
 To compute the Flesch-Kincaid Complexity of text use the following command.
 ```bash
 python Flesch_kincaid_complexity.py /path/to/input/folder --output_folder /path/to/output/folder
 ```
-##### 2. `For Code Cyclomatic Complexity`
-To compute the Cyclomatic Complexity of code use the following command
-```bash
-python Cyclomatic_Complexity.py /path/to/input/folder --output_folder /path/to/output/folder
 
-```
 ## Steps for Machine Generated Text Detection
 
 ### 1. **Naturalness, Prediction Accuracy, Perturbation Discrepancy, Back Similarity and Complexity Computing**
