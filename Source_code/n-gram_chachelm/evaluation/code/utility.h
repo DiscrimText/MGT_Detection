@@ -1,6 +1,5 @@
 #ifndef __UTILITY_H__
 #define __UTILITY_H__
-
 #include <map>
 #include <vector>
 #include <stack>
@@ -256,5 +255,6 @@ inline string to_string(int m)
 	return to_string((double)m);
 }
 #endif
+
 
 
