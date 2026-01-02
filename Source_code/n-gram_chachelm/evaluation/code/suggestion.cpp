@@ -1,4 +1,4 @@
-#include "suggestion.h"
+#include "suggestion.h" 
 
 void Suggestion::Process()
 {
@@ -399,4 +399,5 @@ void Suggestion::ReadScope(const string& scope_file_name)
         }
     }
 }
+
 
