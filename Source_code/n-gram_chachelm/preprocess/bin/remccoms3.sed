@@ -1,5 +1,4 @@
 #! /bin/sed -nf
-
 # Remove C and C++ comments, by Brian Hiles (brian_hiles@rocketmail.com)
 
 # Sped up (and bugfixed to some extent) by Paolo Bonzini (bonzini@gnu.org)
@@ -93,5 +92,6 @@ s,\n\(.[^"'/]*\).*,\1,
 x
 s/.[^"'/]*//
 b loop
+
 
 
