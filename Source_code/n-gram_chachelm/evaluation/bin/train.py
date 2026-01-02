@@ -1,4 +1,4 @@
-#!/usr/bin/env python
+#!/usr/bin/env python 
 import os
 import sys
 
@@ -81,4 +81,5 @@ if __name__ == '__main__':
     fold_num = 10
     
     train(input_file_dir, fold_num, order)
+
 
