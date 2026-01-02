@@ -1,4 +1,4 @@
-/*
+/* 
  [The "BSD licence"]
  Copyright (c) 2013 Sam Harwell
  All rights reserved.
@@ -892,3 +892,4 @@ LineComment
     :   '//' ~[\r\n]*
         -> skip
     ;
+
