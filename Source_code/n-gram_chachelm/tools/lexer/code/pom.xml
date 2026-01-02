@@ -2,7 +2,7 @@
   <modelVersion>4.0.0</modelVersion>
   <groupId>TagCDir</groupId>
   <artifactId>TagCDir</artifactId>
-  <version>1.0</version>
+  <version>1.0</version> 
   <build>
     <sourceDirectory>src</sourceDirectory>
     <plugins>
@@ -59,3 +59,4 @@
     </dependency>
   </dependencies>
 </project>
+
