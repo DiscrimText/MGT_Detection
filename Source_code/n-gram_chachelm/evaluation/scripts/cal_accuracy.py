@@ -1,4 +1,4 @@
-#!/usr/bin/env python
+#!/usr/bin/env python 
 from sys import argv
 
 def get_value(line):
@@ -34,5 +34,6 @@ print 'MRR:\t%.2f' % (mrr_total / count * 100)
 print 'Top1 accuracy:\t%.2f' % (top1_total / count * 100)
 print 'Top5 accuracy:\t%.2f' % (top5_total / count * 100)
 print 'Top10 accuracy:\t%.2f' % (top10_total / count * 100)
+
 
 
