@@ -4,7 +4,7 @@ This tool is based on [ANTLR 4](http://antlr.org/) and [Java grammar](https://gi
 
 Binary file: [Transcriptor.jar](https://dl.dropboxusercontent.com/u/15553400/Transcriptor.jar)
 
-# Usage
+# Usage 
 
 `java -jar Transcriptor.jar [src path]`
 
@@ -29,4 +29,5 @@ cd ..
 mvn package
 ```
 Then you will find the `jar` file in `target/` folder.
+
 
