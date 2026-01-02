@@ -1,4 +1,4 @@
-#ifndef __NGRAM_H__
+#ifndef __NGRAM_H__ 
 #define __NGRAM_H__
 #include <string>
 #include <iostream>
@@ -83,5 +83,6 @@ private:
     vector<map<string, map<string, float> > > m_ngrams_map;
 };
 #endif
+
 
 
