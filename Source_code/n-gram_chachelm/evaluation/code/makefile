@@ -1,4 +1,4 @@
-# Executable
+# Executable 
 EXE    = completion
 
 # Compiler, Linker Defines
@@ -24,4 +24,5 @@ $(EXE): $(OBJ)
 .PHONY: clean
 clean:
 	 -rm -f core *.o
+
 
