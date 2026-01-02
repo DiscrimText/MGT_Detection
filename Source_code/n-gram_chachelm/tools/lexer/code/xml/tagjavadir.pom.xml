@@ -4,7 +4,7 @@
   <artifactId>TagJavaDir</artifactId>
   <version>1.0</version>
   <build>
-    <sourceDirectory>src</sourceDirectory>
+    <sourceDirectory>src</sourceDirectory> 
     <plugins>
       <plugin>
         <artifactId>maven-compiler-plugin</artifactId>
@@ -59,3 +59,4 @@
     </dependency>
   </dependencies>
 </project>
+
