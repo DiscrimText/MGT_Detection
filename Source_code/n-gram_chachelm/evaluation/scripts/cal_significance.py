@@ -6,7 +6,7 @@ def get_results(input):
     scores = [float(line.split(' ||| ')[0]) for line in open(input, 'r').readlines()]
     
     return scores
-
+ 
 if len(argv) != 3:
     print './cal_significance.py baseline test'
 else:
@@ -49,5 +49,6 @@ else:
     print 'N:', N
     print 'Greater:', greater_number
     print 'Less:', less_number
+
 
 
