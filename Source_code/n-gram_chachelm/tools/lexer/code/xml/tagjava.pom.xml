@@ -6,7 +6,7 @@
   <build>
     <sourceDirectory>src</sourceDirectory>
     <plugins>
-      <plugin>
+      <plugin> 
         <artifactId>maven-compiler-plugin</artifactId>
         <version>3.1</version>
         <configuration>
@@ -59,3 +59,4 @@
     </dependency>
   </dependencies>
 </project>
+
