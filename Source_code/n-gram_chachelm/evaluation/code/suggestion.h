@@ -1,4 +1,4 @@
-#ifndef __SUGGESTION_H__
+#ifndef __SUGGESTION_H__ 
 #define __SUGGESTION_H__
 #include <string>
 #include <iostream>
@@ -71,5 +71,6 @@ private:
     void ReadScope(const string& scope_file_name);
 };
 #endif
+
 
 
