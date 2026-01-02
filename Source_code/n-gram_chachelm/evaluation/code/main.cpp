@@ -1,4 +1,4 @@
-#include <iostream>
+#include <iostream>  
 
 #include "suggestion.h"
 
@@ -70,5 +70,6 @@ int main(int argc, const char* argv[])
         
 	return 0;
 }
+
 
 
