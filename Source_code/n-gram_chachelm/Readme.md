@@ -1,7 +1,7 @@
 # Computation of Naturalness (same as Ray et al.)
 
 ## Table of Contents
-
+ 
 1. [Overview](#overview)
 2. [Prerequisites](#prerequisites)
 3. [Preprocessing](#preprocessing)
