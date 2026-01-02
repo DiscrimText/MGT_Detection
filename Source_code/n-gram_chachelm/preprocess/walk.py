@@ -7,7 +7,6 @@ import nltk
 nltk.download('punkt')
 from nltk.tokenize import word_tokenize
 
-
 def preprocess_text(text):
     """
     Preprocess the input text:
@@ -82,4 +81,5 @@ if __name__ == '__main__':
         sys.exit()
 
     walk_dir(sys.argv[1], sys.argv[2])
+
 
