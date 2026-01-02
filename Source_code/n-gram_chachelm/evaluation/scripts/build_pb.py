@@ -1,5 +1,5 @@
 #!/usr/bin/python
-import sys
+import sys 
 import string
 
 info = '''
@@ -35,4 +35,5 @@ if __name__ == '__main__':
         sys.exit(-1)
 
     duplicate(sys.argv[1], sys.argv[2], sys.argv[3])
+
 
