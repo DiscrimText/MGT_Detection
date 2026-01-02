@@ -1,4 +1,4 @@
-#include "data.h"
+# include "data.h"
 
 //the necessary parameters
 
@@ -294,4 +294,5 @@ void Data::Show()
     cout << "\n\n" << endl;
 
 }
+
 
