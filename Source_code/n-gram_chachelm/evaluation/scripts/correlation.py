@@ -1,4 +1,4 @@
-#!/usr/bin/env python
+#!/usr/bin/env python 
 import math
 import sys
 
@@ -34,4 +34,5 @@ stats2 = read_data(sys.argv[2])
 print ' '.join([str(num) for num in stats1])
 print ' '.join([str(num) for num in stats2])
 print pearson_def(stats1, stats2)
+
 
