@@ -106,7 +106,7 @@ This project preprocesses text files, trains a language model using n-grams, and
     -RELATED_FILE       when using cache on file scope, build the cache on the related files
                        FILE_DIR should be given
     -FILE_DIR           the directory that stores all files
-    ```
+    ``` 
 
 4. **Example Scripts**:
     - Refer to `entropy.bat` and `suggestion.bat` for examples on calculating entropies and text suggestions.
