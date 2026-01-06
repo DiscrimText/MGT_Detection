@@ -24,7 +24,13 @@ Download the N-gram text data to train the N-gram model using this link: [N-gram
 ```bash
 python ngram_dataset.py --output_folder <path_to_output_folder>
 ```
-#### 2. `testing Datasets`
+#### 2. `Machine Generated Datasets`
+To create the Machine-Generated Text (MGT) dataset, execute:
+```bash
+python dataset.py --input_dir <path_to_input_txt_files> --output_dir <path_to_output_folder>
+
+```
+#### 3. `testing Datasets`
 
 ```bash
 python Data_download.py --output_folder <path_to_output_folder>
