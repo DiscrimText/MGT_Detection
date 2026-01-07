@@ -3,7 +3,7 @@ import time
 import csv
 import argparse
 from openai import OpenAI
-from tqdm import tqdm
+from tqdm import tqdm 
 
 # ---------------- CLI ----------------
 parser = argparse.ArgumentParser(
@@ -183,3 +183,4 @@ def process_files():
 
 if __name__ == "__main__":
     process_files()
+
