@@ -3,7 +3,7 @@ import time
 import csv
 import argparse
 from openai import OpenAI
-from tqdm import tqdm 
+from tqdm import tqdm
 
 # ---------------- CLI ----------------
 parser = argparse.ArgumentParser(
@@ -43,7 +43,12 @@ DEEPSEEK_MODEL = "deepseek-chat"
 GEMINI_MODEL = "gemini-2.0-flash"
 
 # ---------------- SETTINGS ----------------
-DELTA_WORDS = 15
+GAMMA = 0.5
+DELTA = 2.0
+
+SUMMARY_TOLERANCE = 5
+REGEN_TOLERANCE = 10
+
 MAX_RETRIES = 4
 SLEEP_BETWEEN_CALLS = 0.5
 SLEEP_BETWEEN_RETRIES = 0.3
@@ -57,29 +62,28 @@ def clamp_min_words(x: int) -> int:
     return max(1, x)
 
 
-def summarize_text(client, model, text):
-    """
-    NO word-length constraint on summary.
-    """
-    resp = client.chat.completions.create(
-        model=model,
-        messages=[
-            {
-                "role": "user",
-                "content": f"Summarize the following text:\n\n{text}"
-            }
-        ],
-    )
-    return resp.choices[0].message.content.strip()
+def compute_summary_range(orig_count: int):
+    target = max(1, round(GAMMA * orig_count))
+    target_min = clamp_min_words(target - SUMMARY_TOLERANCE)
+    target_max = target + SUMMARY_TOLERANCE
+    return target, target_min, target_max
 
 
-def recreate_text(client, model, summary, orig_count, target_min, target_max):
+def compute_regen_range(summary_count: int):
+    target = max(1, round(DELTA * summary_count))
+    target_min = clamp_min_words(target - REGEN_TOLERANCE)
+    target_max = target + REGEN_TOLERANCE
+    return target, target_min, target_max
+
+
+def summarize_text(client, model, text, orig_count):
+    target_summary, target_min, target_max = compute_summary_range(orig_count)
     last_text = ""
 
     for attempt in range(1, MAX_RETRIES + 1):
         strict_note = ""
         if attempt > 1:
-            strict_note = "\nIMPORTANT: Your previous output was outside the word range. Fix it."
+            strict_note = "\nIMPORTANT: Your previous summary was outside the required word range. Fix it."
 
         resp = client.chat.completions.create(
             model=model,
@@ -87,19 +91,70 @@ def recreate_text(client, model, summary, orig_count, target_min, target_max):
                 {
                     "role": "system",
                     "content": (
-                        "You are a text rewriting tool.\n"
-                        f"Output MUST be between {target_min} and {target_max} words.\n"
+                        "You are a precise text summarization tool.\n"
+                        f"Generate a summary between {target_min} and {target_max} words.\n"
+                        "Preserve the main meaning of the original text.\n"
                         "Do not add unrelated facts.\n"
-                        "Return only the recreated text."
+                        "Return only the summary."
                     )
                 },
                 {
                     "role": "user",
                     "content": (
                         f"Original length: {orig_count} words.\n"
-                        f"Allowed recreated length: {target_min}-{target_max} words.\n"
-                        "Expand the summary below into a detailed text."
+                        f"Compression coefficient (gamma): {GAMMA}.\n"
+                        f"Target summary length: about {target_summary} words.\n"
+                        f"Allowed summary length: {target_min}-{target_max} words."
                         f"{strict_note}\n\n"
+                        f"Text:\n{text}"
+                    )
+                }
+            ],
+        )
+
+        summary = resp.choices[0].message.content.strip()
+        wc = count_words(summary)
+        last_text = summary
+
+        if target_min <= wc <= target_max:
+            return summary
+
+        time.sleep(SLEEP_BETWEEN_RETRIES)
+
+    return last_text
+
+
+def recreate_text(client, model, summary, summary_count):
+    target_regen, target_min, target_max = compute_regen_range(summary_count)
+    last_text = ""
+
+    for attempt in range(1, MAX_RETRIES + 1):
+        strict_note = ""
+        if attempt > 1:
+            strict_note = "\nIMPORTANT: Your previous regenerated text was outside the required word range. Fix it."
+
+        resp = client.chat.completions.create(
+            model=model,
+            messages=[
+                {
+                    "role": "system",
+                    "content": (
+                        "You are a text regeneration tool.\n"
+                        f"Expand the summary into a detailed text between {target_min} and {target_max} words.\n"
+                        "Maintain semantic consistency with the summary.\n"
+                        "Do not add unrelated facts.\n"
+                        "Return only the regenerated text."
+                    )
+                },
+                {
+                    "role": "user",
+                    "content": (
+                        f"Summary length: {summary_count} words.\n"
+                        f"Expansion coefficient (delta): {DELTA}.\n"
+                        f"Target regenerated length: about {target_regen} words.\n"
+                        f"Allowed regenerated length: {target_min}-{target_max} words."
+                        f"{strict_note}\n\n"
+                        "Expand the summary below into a detailed and coherent text.\n\n"
                         f"Summary:\n{summary}"
                     )
                 }
@@ -134,7 +189,6 @@ def process_files():
             writer.writerow([
                 "Filename",
                 "Model",
-                "Difference",
                 "Original_Text",
                 "Summary",
                 "Recreated_Text",
@@ -147,40 +201,40 @@ def process_files():
         ]
 
         for filename in tqdm(files, desc="Processing files"):
-            with open(os.path.join(INPUT_DIR, filename), "r", encoding="utf-8") as file:
+            input_path = os.path.join(INPUT_DIR, filename)
+
+            with open(input_path, "r", encoding="utf-8") as file:
                 original_text = file.read().strip()
 
             if not original_text:
                 continue
 
             orig_count = count_words(original_text)
-            target_min = clamp_min_words(orig_count - DELTA_WORDS)
-            target_max = orig_count + DELTA_WORDS
 
             for tag, client, model in models:
-                summary = summarize_text(client, model, original_text)
-                recreated = recreate_text(
-                    client, model, summary, orig_count, target_min, target_max
-                )
+                summary = summarize_text(client, model, original_text, orig_count)
+                summary_count = count_words(summary)
 
+                recreated = recreate_text(client, model, summary, summary_count)
                 rec_count = count_words(recreated)
-                in_range = int(target_min <= rec_count <= target_max)
+
+                _, regen_min, regen_max = compute_regen_range(summary_count)
+                in_range = int(regen_min <= rec_count <= regen_max)
 
                 writer.writerow([
                     filename,
                     f"{tag}:{model}",
-                    rec_count - orig_count,
                     original_text.replace("\n", " "),
                     summary.replace("\n", " "),
                     recreated.replace("\n", " "),
                     in_range
                 ])
+
                 f.flush()
                 time.sleep(SLEEP_BETWEEN_CALLS)
 
-    print(f"\n✅ Finished! Output saved to:\n{OUTPUT_FILE}")
+    print(f"\nFinished! Output saved to:\n{OUTPUT_FILE}")
 
 
 if __name__ == "__main__":
     process_files()
-
