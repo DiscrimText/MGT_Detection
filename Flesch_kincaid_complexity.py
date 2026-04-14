@@ -5,7 +5,7 @@ import pandas as pd
 import argparse
 
 # Step 1: Text Preprocessing
-def segment_sentences(text):
+def segment_sentences(text): 
     """Segment the text into sentences."""
     return nltk.sent_tokenize(text)
 
