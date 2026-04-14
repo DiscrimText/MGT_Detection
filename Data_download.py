@@ -1,5 +1,5 @@
 from datasets import load_dataset 
-import os
+import os 
 
 # List of split to check
 splits = ['WikiMIA_length32', 'WikiMIA_length64', 'WikiMIA_length128', 'WikiMIA_length256']
