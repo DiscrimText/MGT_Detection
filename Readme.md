@@ -83,6 +83,9 @@ After adding perturbation use the same commands to compute log probability of pe
 - Compute performance using text completion models like ChatGPT-3.5 and Claude 2.
 - Provide incomplete text as prompts to the models and ask them to complete it.
 - Evaluate the prediction accuracy of the model's completions and use the scores as feature(performance) for text detection.
+```bash
+python text_completion_accuracy.py --input_dir "path/to/.txt/files" --output_file "path/to/save/excel_sheet.xlsx"
+```  
 
 #### 4. `Back-Translation Similarity`
 To compute the Back-Translation Similarity between an original text and its back-translated version, use the following command.
