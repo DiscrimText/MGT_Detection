@@ -61,7 +61,7 @@ To train the N-gram model use N-gram training dataset. It includes various text 
 - Example files: `file1.txt`, `file2.txt`, etc.
 To train the N-gram model and compute the naturalness, you can use the code provided in the [Ngram Model](https://github.com/DiscrimText/MGT_Detection/tree/main/Source_code/n-gram_chachelm) repository. Follow the instructions in the repository to preprocess the data and train the model and compute naturalness of text.
 
-### 2. `Compute Perturbation Discrepancy` 
+#### 2. `Compute Perturbation Discrepancy` 
 Compute the log probability of the text using the following command.
 
 ```bash
@@ -84,7 +84,7 @@ After adding perturbation use the same commands to compute log probability of pe
 - Provide incomplete text as prompts to the models and ask them to complete it.
 - Evaluate the prediction accuracy of the model's completions and use the scores as feature(performance) for text detection.
 ```bash
-python text_completion_accuracy.py --input_dir "path/to/.txt/files" --output_file "path/to/save/excel_sheet.xlsx"
+python Text_completion_accuracy.py --input_dir "path/to/.txt/files" --output_file "path/to/save/excel_sheet.xlsx"
 ```  
 
 #### 4. `Back-Translation Similarity`
