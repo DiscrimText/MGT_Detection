@@ -45,12 +45,12 @@ python Data_download.py --output_folder <path_to_output_folder>
 ```plaintext
 Test Dataset (for text Completion Models)
     ├── Human Constructed Text
-    │   ├── File1.txt
-    │   ├── File2.txt
+    │   ├── File (1).txt
+    │   ├── File (2).txt
     │   └── ...
     └── Machine Generated Text
-        ├── File1.txt
-        ├── File2.txt
+        ├── File (1).txt
+        ├── File (2).txt
         └── ...
 ```
 
@@ -58,7 +58,7 @@ Test Dataset (for text Completion Models)
 #### 1. `Compute naturalness using N-gram model`
 To train the N-gram model use N-gram training dataset. It includes various text files:
 
-- Example files: `file1.txt`, `file2.txt`, etc.
+- Example files: `File (1).txt`, `File (2).txt`, etc.
 To train the N-gram model and compute the naturalness, you can use the code provided in the [Ngram Model](https://github.com/DiscrimText/MGT_Detection/tree/main/Source_code/n-gram_chachelm) repository. Follow the instructions in the repository to preprocess the data and train the model and compute naturalness of text.
 
 #### 2. `Compute Perturbation Discrepancy` 
