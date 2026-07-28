@@ -56,7 +56,7 @@ Test Dataset (for text Completion Models)
 To train the N-gram model use N-gram training dataset. It includes various text files:
 
 - Example files: `File (1).txt`, `File (2).txt`, etc.
-To train the N-gram model and compute the naturalness, you can use the code provided in the [Ngram Model](https://github.com/DiscrimText/MGT_Detection/tree/main/Source_code/n-gram_chachelm) repository. Follow the instructions in the repository to preprocess the data and train the model and compute naturalness of text.
+To train the N-gram model and compute the naturalness, you can use the code provided in the folder of [Ngram Model]. Follow the instructions in the repository to preprocess the data and train the model and compute naturalness of text.
 
 #### 2. `Complexity`
 To compute the Flesch-Kincaid Complexity of text use the following command.
