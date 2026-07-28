@@ -2,13 +2,12 @@
 ![Framework_overview](Overview_Discrimtext.PNG)
  
 
-DiscrimText is a novel approach for detecting machine-generated text (MGT) produced by large language models (LLMs). Unlike traditional detection methods, DiscrimText integrates three key features to improve detection performance:
+DiscrimText is a novel approach for detecting machine-generated text (MGT) produced by large language models (LLMs). Unlike traditional detection methods, DiscrimText models human-reference behavior using four complementary measurements:
 
-- **Naturalness**: Quantifies the linguistic predictability of the data.
-- **Data Complexity**: Quantifies the structural and lexical diversity of the data scores.
-- **Prediction Accuracy**: Measures the Prediction Accuracy of text-completion models on the data. 
-- **Back-Translation Similarity**: Measures the consistency of the data’s meaning when translated into another language and back to the original.
-
+- **Naturalness**: Quantifies linguistic predictability based on token sequence patterns.
+- **Text Complexity**: Quantifies linguistic difficulty using readability-based structural and lexical characteristics.
+- **Data-Complete Performance**: Measures exact continuation recoverability using text-completion models.
+- **Back-Translation Similarity**: Measures semantic stability by comparing original and back-translated text representations.
 
 ## Machine-generated Text detection with DiscrimText
 
