@@ -61,7 +61,11 @@ To train the N-gram model use N-gram training dataset. It includes various text 
 - Example files: `File (1).txt`, `File (2).txt`, etc.
 To train the N-gram model and compute the naturalness, you can use the code provided in the [Ngram Model](https://github.com/DiscrimText/MGT_Detection/tree/main/Source_code/n-gram_chachelm) repository. Follow the instructions in the repository to preprocess the data and train the model and compute naturalness of text.
 
-
+#### 2. `Complexity`
+To compute the Flesch-Kincaid Complexity of text use the following command.
+```bash
+python Flesch_kincaid_complexity.py /path/to/input/folder --output_folder /path/to/output/folder
+```
 #### 3. `Performance`
 
 - Compute performance using text completion models like ChatGPT-3.5 and Claude 2.
@@ -77,11 +81,7 @@ To compute the Back-Translation Similarity between an original text and its back
 python Back_translation_similarity_text.py /path/to/input/folder/input_dataset.xlsx /path/to/output/folder/output_results.xlsx
 ```
 
-#### 5. `Complexity`
-To compute the Flesch-Kincaid Complexity of text use the following command.
-```bash
-python Flesch_kincaid_complexity.py /path/to/input/folder --output_folder /path/to/output/folder
-```
+
 
 ## Steps for Machine Generated Text Detection
 
