@@ -13,7 +13,7 @@ DiscrimText is a novel approach for detecting machine-generated text (MGT) produ
 
 This repository contains instructions on how to classify Machine generated text with **DiscrimText**, including how to access the dataset.
   
-### Downloading Dataset for training n-gram model and testing dataset
+### Dataset for training n-gram model and testing dataset
 <p align="left">
     <img src="dataset_structure.PNG" alt="TestingDataset" width="300">
 </p>
