@@ -1,5 +1,5 @@
 # Detecting Machine-Generated Text with Data Naturalness and Data Complete Performance
-![Framework_overview](Overview.PNG)
+![Framework_overview](Overview_Discrimtext.PNG)
  
 
 DiscrimText is a novel approach for detecting machine-generated text (MGT) produced by large language models (LLMs). Unlike traditional detection methods, DiscrimText integrates three key features to improve detection performance:
