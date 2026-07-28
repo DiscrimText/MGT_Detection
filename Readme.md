@@ -21,13 +21,8 @@ This repository contains instructions on how to classify Machine generated text 
 #### 1. `N-gram training Datasets`
 Use the N-gram text data to train the N-gram model using this link: [N-gram Text Data](https://www.kaggle.com/datasets/ltcmdrdata/plain-text-wikipedia-202011)
 
-#### 2. `Machine Generated Datasets`
-To create the Machine-Generated Text (MGT) dataset, execute:
-```bash
-python dataset.py --input_dir <path_to_input_txt_files> --output_dir <path_to_output_folder>
 
-```
-#### 3. `testing Datasets`
+#### 2. `testing Datasets`
 
 ```bash
 python Data_download.py --output_folder <path_to_output_folder>
@@ -37,6 +32,13 @@ python Data_download.py --output_folder <path_to_output_folder>
       - The text is passed through **Gemini** and **DeepSeek** models to generate a summary.
     - **Generate Text from Summary**:
       - After obtaining the summaries, send these summaries back to the **Gemini** and **DeepSeek** models to generate a more readable and detailed version of the summary.
+
+#### 3. `Machine Generated Datasets`
+To create the Machine-Generated Text (MGT) dataset, execute:
+```bash
+python dataset.py --input_dir <path_to_input_txt_files> --output_dir <path_to_output_folder>
+
+```
 
 #### Data structure
 ```plaintext
