@@ -61,22 +61,6 @@ To train the N-gram model use N-gram training dataset. It includes various text 
 - Example files: `File (1).txt`, `File (2).txt`, etc.
 To train the N-gram model and compute the naturalness, you can use the code provided in the [Ngram Model](https://github.com/DiscrimText/MGT_Detection/tree/main/Source_code/n-gram_chachelm) repository. Follow the instructions in the repository to preprocess the data and train the model and compute naturalness of text.
 
-#### 2. `Compute Perturbation Discrepancy` 
-Compute the log probability of the text using the following command.
-
-```bash
-python Text_log_probability.py /path/to/text/files --output text_results.xlsx
-```
-
-
-#### `Adding Perturbation`
-Adding perturbation to text using this command
-```bash
-python Text_perturbator.py path/to/input_folder --output_folder path/to/output_folder --n_perturb 3 --span_length 2 --mask_pct 0.4 --model t5-large
-```
-After adding perturbation use the same commands to compute log probability of perturbated text
-
-
 
 #### 3. `Performance`
 
@@ -104,7 +88,6 @@ python Flesch_kincaid_complexity.py /path/to/input/folder --output_folder /path/
 ### 1. **Naturalness, Prediction Accuracy, Perturbation Discrepancy, Back Similarity and Complexity Computing**
    - **Naturalness:** Naturalness score computed with the N-gram model.
    - **Prediction Accuracy:** Performance score get from data complete models e.g ChatGPT3.5 and Claude2.
-   - **Perturbation Discrepancy:** Perturbation Discrepancy values computed with the difference of Log probability before and after the perturbation of data (ChatGPT3.5 and Claude2).
    - **Back-Translation Similarity:** Similarity of the Data's meaning after translating it to another language and back to the original language.
    - **Text Complexity:** Text complexity evaluated using readability scores such as Flesch-Kincaid(for text) and Cyclomatic Complexity(for code).
 
@@ -115,7 +98,7 @@ python Flesch_kincaid_complexity.py /path/to/input/folder --output_folder /path/
 To perform machine generated text detection use the following scripts available in the repository:
 
    ```bash
-   python Classifier.py --datasets_dir path_to_your_datasets_folder
+   python DiscrimText.py --train_excel train_features.xlsx --test_excel test_features.xlsx --output_excel results.xlsx
    ```
 Replace path_to_your_datasets_folder with the actual path to your datasets folder containing performance, naturalness scores and perturbation discrepancy.
 
