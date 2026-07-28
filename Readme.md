@@ -20,7 +20,7 @@ This repository contains instructions on how to classify Machine generated text 
 </p>
 
 #### 1. `N-gram training Datasets`
-Download the N-gram text data to train the N-gram model using this link: [N-gram Text Data](https://drive.google.com/file/d/14HJJzGIT5aQDSpQ6l96k1iYUdDZIEe5R/view?usp=sharing)
+Use the N-gram text data to train the N-gram model using this link: [N-gram Text Data](https://drive.google.com/file/d/14HJJzGIT5aQDSpQ6l96k1iYUdDZIEe5R/view?usp=sharing)
 ```bash
 python ngram_dataset.py --output_folder <path_to_output_folder>
 ```
