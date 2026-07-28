@@ -85,21 +85,34 @@ python Back_translation_similarity_text.py /path/to/input/folder/input_dataset.x
 
 ## Steps for Machine Generated Text Detection
 
-### 1. **Naturalness, Prediction Accuracy, Perturbation Discrepancy, Back Similarity and Complexity Computing**
-   - **Naturalness:** Naturalness score computed with the N-gram model.
-   - **Prediction Accuracy:** Performance score get from data complete models e.g ChatGPT3.5 and Claude2.
-   - **Back-Translation Similarity:** Similarity of the Data's meaning after translating it to another language and back to the original language.
-   - **Text Complexity:** Text complexity evaluated using readability scores such as Flesch-Kincaid(for text) and Cyclomatic Complexity(for code).
+### 1. **Feature Computation**
+
+Compute the required features for each text sample:
+
+- **Naturalness:** Naturalness score computed using an n-gram model trained on the reference corpus.
+- **Text Complexity:** Text complexity measured using the Flesch-Kincaid Grade Level.
+- **Data-Complete Performance:** Token-level prediction accuracy obtained from text-completion models (e.g., ChatGPT-3.5 and Claude-2) by predicting the missing continuation of a passage.
+- **Back-Translation Similarity:** Semantic consistency measured by translating the text to a pivot language and back to the original language, followed by embedding similarity calculation.
+
+The extracted features should be stored in an Excel file containing the following columns:
 
 
-### 2. **Training and Testing the Classifier**
-    - Combine Naturalness score, Prediction Accuracy, Perturbation Discrepancy, Back Similarity and Complexity metrics.
-    - Train an SVM classifier to distinguish between HCT and MGT.
-To perform machine generated text detection use the following scripts available in the repository:
 
-   ```bash
-   python DiscrimText.py --train_excel train_features.xlsx --test_excel test_features.xlsx --output_excel results.xlsx
-   ```
-Replace path_to_your_datasets_folder with the actual path to your datasets folder containing performance, naturalness scores and perturbation discrepancy.
+### 2. **Human-Reference Modeling and Machine-Generated Text Detection**
+
+DiscrimText does not train a classifier using machine-generated samples. Instead, it learns human-reference behavior using only human-written text:
+
+- Train two Ridge regression functions:
+  - $F_1(N,C)$ to estimate expected Data-Complete Performance.
+  - $F_2(N,C)$ to estimate expected Back-Translation Similarity.
+- Estimate human residual variability and calibrate the anomaly threshold using a disjoint human-written calibration set.
+- Detect machine-generated text by measuring positive deviations from human-reference expectations.
+
+To perform machine-generated text detection, run:
+
+```bash
+python DiscrimText.py --train_excel train_features.xlsx --test_excel test_features.xlsx --output_excel results.xlsx
+
+
 
 
