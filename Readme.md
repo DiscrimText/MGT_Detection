@@ -22,7 +22,7 @@ This repository contains instructions on how to classify Machine generated text 
 Use the N-gram text data to train the N-gram model using this link: [N-gram Text Data](https://www.kaggle.com/datasets/ltcmdrdata/plain-text-wikipedia-202011)
 
 
-#### 2. `testing Datasets`
+#### 2. `Testing Datasets`
 
 ```bash
 python Data_download.py --output_folder <path_to_output_folder>
