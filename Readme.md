@@ -1,4 +1,4 @@
-# Detecting Machine-Generated Text with Data Naturalness and Data Complete Performance
+# Detecting Machine-Generated Text via Difficulty-Conditioned Human-Reference Modeling
 ![Framework_overview](Overview_Discrimtext.PNG)
  
 
