@@ -9,6 +9,16 @@ DiscrimText is a novel approach for detecting machine-generated text (MGT) produ
 - **Data-Complete Performance**: Measures exact continuation recoverability using text-completion models.
 - **Back-Translation Similarity**: Measures semantic stability by comparing original and back-translated text representations.
 
+## Requirements
+
+- NVIDIA GPU with CUDA support
+- Python >= 3.10
+- Install required packages using:
+
+```bash
+pip install -r requirements.txt
+```
+
 ## Machine-generated Text detection with DiscrimText
 
 This repository contains instructions on how to classify Machine generated text with **DiscrimText**, including how to access the dataset.
