@@ -21,8 +21,13 @@ This project preprocesses text files, trains a language model using n-grams, and
 
 ## Prerequisites
 
-- Python 3.x
+- Python 3.x (for text preprocessing)
+- Python 2.7 (for legacy n-gram training and evaluation scripts)
+- NLTK (for text tokenization)
+- G++ compiler
 - SRILM toolkit (for n-gram language modeling)
+
+The Naturalness component uses a separate environment due to its legacy dependencies.
 
 ## Preprocessing
 
@@ -60,61 +65,110 @@ This project preprocesses text files, trains a language model using n-grams, and
     mv files/* evaluation/data/sample_project/files
     ```
 
+
 ## Training
 
 ### Step 3: Train Language Model
 
 1. **Run Training Script**:
-    ```bash
-    ./bin/train.py evaluation/data/sample_project 3
-    ```
-    - `3` denotes the order of n-grams.
+
+   ```bash
+   cd evaluation
+   python2.7 bin/train.py data/sample_project 3
+   ```
+
+   - `3` denotes the order of the global n-gram model.
+   - The legacy training script requires Python 2.7 and the SRILM toolkit.
 
 ## Testing
 
 ### Step 4: Run Tests
 
-1. **Find Full Command List**:
-    ```bash
-    ./completion
-    ```
+1. **Compile the Completion Program**:
 
-2. **Necessary Parameters**:
-    ```bash
-    -INPUT_FILE         the input file
-    -NGRAM_FILE         the ngrams file
-    -NGRAM_ORDER        the value of N (order of lm)
-    ```
+   From the `evaluation` directory, execute:
 
-3. **Optional Parameters**:
-    ```bash
-    -ENTROPY            calculate the cross entropy of the test file rather than providing the suggestions
-    -TEST               test mode, no output, no debug information
-    -FILES              test on files or not, default on a single file
-    -DEBUG              output debug information
-    -OUTPUT_FILE        the output file
-    -BACKOFF            use the back-off technique
-    -CACHE              use the cache technique 
-    -CACHE_ONLY         only use the cache technique without ngrams
-    -CACHE_ORDER        the maximum order of ngrams used in the cache (default: 3)
-    -CACHE_DYNAMIC_LAMBDA   dynamic interpolation weight for -CACHE (H/(H+1)), default option
-    -CACHE_LAMBDA       interpolation weight for -CACHE
-    -WINDOW_CACHE       build the cache on a window of n tokens (default n=1000)
-    -WINDOW_SIZE        the size of cache, default: 1000 tokens
-    -FILE_CACHE         build the cache on a file or related files
-    -SCOPE_FILE         the scope file for scope cache on CLASS or METHOD
-    -RELATED_FILE       when using cache on file scope, build the cache on the related files
-                       FILE_DIR should be given
-    -FILE_DIR           the directory that stores all files
-    ``` 
+   ```bash
+   cd code
+   make
+   cp completion ../completion
+   cd ..
+   ```
 
-4. **Example Scripts**:
-    - Refer to `entropy.bat` and `suggestion.bat` for examples on calculating entropies and text suggestions.
+2. **Find Full Command List**:
+
+   ```bash
+   ./completion
+   ```
+
+3. **Necessary Parameters**:
+
+   ```text
+   -INPUT_FILE         Path to the input file
+   -NGRAM_FILE         Path to the n-gram model file
+   -NGRAM_ORDER        Order of the n-gram language model
+   ```
+
+4. **Optional Parameters**:
+
+   ```text
+   -ENTROPY                Calculate cross-entropy instead of token suggestions
+   -TEST                   Test mode without debug information
+   -FILES                  Evaluate multiple files
+   -DEBUG                  Output debug information
+   -OUTPUT_FILE            Specify the output file
+   -BACKOFF                Enable the back-off technique
+   -CACHE                  Enable the local cache model
+   -CACHE_ONLY             Use only the local cache model
+   -CACHE_ORDER            Maximum n-gram order used in the cache
+   -CACHE_DYNAMIC_LAMBDA   Enable dynamic interpolation weighting
+   -CACHE_LAMBDA           Specify a fixed interpolation weight
+   -WINDOW_CACHE           Enable sliding-window caching
+   -WINDOW_SIZE            Specify the cache window size
+   -FILE_CACHE             Build the cache using file-level context
+   -SCOPE_FILE             Specify the scope file
+   -RELATED_FILE           Enable caching using related files
+   -FILE_DIR               Directory containing the related files
+   ```
+
+5. **Naturalness Configuration for DiscrimText**:
+
+   To compute cross-entropy using the global n-gram and local cache configuration described in DiscrimText, execute:
+
+   ```bash
+   ./completion -INPUT_FILE <input_file> \
+   -NGRAM_FILE <ngram_model_file> \
+   -NGRAM_ORDER 3 \
+   -CACHE \
+   -CACHE_ORDER 6 \
+   -WINDOW_CACHE \
+   -WINDOW_SIZE 500 \
+   -CACHE_DYNAMIC_LAMBDA \
+   -ENTROPY
+   ```
+
+   The experimental configuration uses:
+
+   - Global n-gram order: 3
+   - Local cache order: 6
+   - Sliding cache window: 500 tokens
+   - Dynamic interpolation weighting
+
+6. **Example Scripts**:
+
+   Refer to `entropy.bat` and `suggestion.bat` for additional examples of cross-entropy computation and text suggestions. Use the configuration specified above for DiscrimText experiments.
 
 ## Troubleshooting
 
-- **SRILM Tools Issue**: If `ngram` and `ngram_count` do not work, download the latest version from [SRILM](http://www.speech.sri.com/projects/srilm/download.html) and compile it on your machine. Replace the original tools with the compiled versions.
+- **SRILM Tools Issue**: If `ngram` and `ngram-count` do not work, download and compile the [SRILM Toolkit](http://www.speech.sri.com/projects/srilm/download.html) for your operating system. Replace the existing binaries in `evaluation/bin/` with the compiled versions.
+
+- **Python Compatibility**: Use Python 2.7 for the legacy n-gram training and evaluation scripts.
+
+- **Compilation Issue**: Ensure G++, Make, and the zlib development library are installed before compiling the completion program.
+
+- **Input File Format**: Ensure the training and testing files are appropriately tokenized before executing the n-gram model.
 
 ## License
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+Refer to the original n-gram implementation for licensing information.
+
