@@ -121,7 +121,7 @@ To perform machine-generated text detection, run:
 
 ```bash
 python DiscrimText.py --train_excel train_features.xlsx --test_excel test_features.xlsx --output_excel results.xlsx
-
+```
 
 
 
