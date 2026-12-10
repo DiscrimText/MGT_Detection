@@ -63,11 +63,25 @@ Test Dataset (for text Completion Models)
 ```
 
 ###  `Computation of Features`
+
 #### 1. `Compute naturalness using N-gram model`
-To train the N-gram model use N-gram training dataset. It includes various text files:
+
+To train the N-gram model, use the N-gram training dataset.
+It includes various text files:
 
 - Example files: `File (1).txt`, `File (2).txt`, etc.
-To train the N-gram model and compute the naturalness, you can use the code provided in the folder of [Ngram Model]. Follow the instructions in the repository to preprocess the data and train the model and compute naturalness of text.
+
+Use the code provided in the [N-gram Model](Sourcecode/n-gram_chachelm) folder. Follow the instructions to preprocess the data, train the model, and compute text naturalness.
+
+To reproduce the experimental configuration, use the following command:
+
+```bash
+./completion -INPUT_FILE <input_file> \
+-NGRAM_FILE <ngram_model_file> \
+-NGRAM_ORDER 3 -CACHE -CACHE_ORDER 6 \
+-WINDOW_CACHE -WINDOW_SIZE 500 \
+-CACHE_DYNAMIC_LAMBDA -ENTROPY
+```
 
 #### 2. `Complexity`
 To compute the Flesch-Kincaid Complexity of text use the following command.
