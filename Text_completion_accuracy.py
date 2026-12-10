@@ -1,9 +1,3 @@
-#!/usr/bin/env python3
-"""
-DiscrimText: Batch Data-Complete Performance Evaluator
-Calculates token-level text completion predictability (PredAcc) for an entire folder of .txt files
-and exports the results to an Excel sheet.
-"""
 import os
 import argparse
 import pandas as pd
