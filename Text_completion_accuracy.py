@@ -59,7 +59,7 @@ def compute_data_complete_accuracy(text: str, model: str) -> float:
     prefix_str = " ".join(words[:half_idx])
     target_str = " ".join(words[half_idx:])
     
-    max_gen_tokens = len(target_str.split()) + 50 
+    max_gen_tokens = len(tokenizer.tokenize(target_str)) 
 
     # 2. Get the predicted continuation
     try:
@@ -74,8 +74,8 @@ def compute_data_complete_accuracy(text: str, model: str) -> float:
         return None
 
     # 3. Tokenize
-    target_tokens = tokenizer.tokenize(target_str)
-    pred_tokens = tokenizer.tokenize(predicted_str)
+    target_tokens = tokenizer.tokenize(target_str.lower())
+    pred_tokens = tokenizer.tokenize(predicted_str.lower())
     
     N = len(target_tokens)
     if N == 0: 
