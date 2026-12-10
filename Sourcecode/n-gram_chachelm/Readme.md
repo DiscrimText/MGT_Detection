@@ -89,10 +89,10 @@ The Naturalness component uses a separate environment due to its legacy dependen
    From the `evaluation` directory, execute:
 
    ```bash
-   cd code
-   make
-   cp completion ../completion
-   cd ..
+     cd code
+     make -B CC="g++ -std=gnu++98" CXX="g++ -std=gnu++98"
+     cp completion ../completion
+     cd ..
    ```
 
 2. **Find Full Command List**:
