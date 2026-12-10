@@ -1,13 +1,4 @@
 #!/usr/bin/env python3
-"""Preprocess natural-language text for the DiscrimText n-gram model.
-
-Each input .txt file produces:
-    <id>.txt          original text
-    <id>.txt.lines    WordPunctTokenizer output, preserving nonempty lines
-    <id>.txt.tokens   flattened token file for SRILM / the cache model
-A fileinfo.txt manifest maps the numeric IDs to the source file paths.
-"""
-
 import argparse
 import os
 import shutil
