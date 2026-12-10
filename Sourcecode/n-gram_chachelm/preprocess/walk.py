@@ -1,85 +1,108 @@
-#!/usr/bin/env python
-import os
-import sys
-import nltk
+#!/usr/bin/env python3
+"""Preprocess natural-language text for the DiscrimText n-gram model.
 
-# Download the necessary nltk resources (if not already downloaded)
-nltk.download('punkt')
-from nltk.tokenize import word_tokenize
+Each input .txt file produces:
+    <id>.txt          original text
+    <id>.txt.lines    WordPunctTokenizer output, preserving nonempty lines
+    <id>.txt.tokens   flattened token file for SRILM / the cache model
+A fileinfo.txt manifest maps the numeric IDs to the source file paths.
+"""
+
+import argparse
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+from nltk.tokenize import WordPunctTokenizer
+
+
+# WordPunctTokenizer is the tokenizer specified in the DiscrimText paper.
+# No Punkt resource download is required for this tokenizer.
+tokenizer = WordPunctTokenizer()
+
 
 def preprocess_text(text):
-    """
-    Preprocess the input text:
-    - Remove empty lines
-    - Tokenize the text into words
-    """
-    # Split text by lines and remove empty lines
-    lines = [line for line in text.splitlines() if line.strip()]
-
-    # Tokenize each line into words and join them into a string
-    tokenized_text = [' '.join(word_tokenize(line)) for line in lines]
-
-    # Join the tokenized lines back into a single string
-    return '\n'.join(tokenized_text)
+    """Remove blank lines and tokenize the remaining lines consistently."""
+    tokenized_lines = []
+    for line in text.splitlines():
+        if not line.strip():
+            continue
+        tokens = tokenizer.tokenize(line)
+        if tokens:
+            tokenized_lines.append(' '.join(tokens))
+    return '\n'.join(tokenized_lines)
 
 
 def walk_dir(input_dir, output_dir, topdown=True):
+    """Process .txt files recursively and preserve their source mapping."""
+    input_dir = Path(input_dir).resolve()
+    output_dir = Path(output_dir).resolve()
+
+    if not input_dir.is_dir():
+        raise NotADirectoryError(input_dir)
+    if output_dir == input_dir or input_dir in output_dir.parents:
+        raise ValueError('Choose an output directory outside the input directory.')
+
+    # Prevent stale files or duplicate IDs from silently entering training.
+    if output_dir.exists() and any(output_dir.iterdir()):
+        raise ValueError(f'Output directory must be empty: {output_dir}')
+
+    output_dir.mkdir(parents=True, exist_ok=True)
+
+    # Stable traversal gives deterministic numeric IDs for a fixed input tree.
+    input_files = []
+    for root, dirs, files in os.walk(input_dir, topdown=topdown):
+        dirs.sort()
+        for name in sorted(files):
+            if name.endswith('.txt'):
+                input_files.append(Path(root) / name)
+    input_files.sort(key=lambda p: p.relative_to(input_dir).as_posix())
+
+    if not input_files:
+        raise ValueError(f'No .txt files found in {input_dir}')
+
     files_list = []
-    count = 0
+    for input_file in input_files:
+        # A read/decode error is raised rather than silently dropping a sample.
+        text = input_file.read_text(encoding='utf-8')
+        processed_text = preprocess_text(text)
+        if not processed_text:
+            raise ValueError(f'No usable tokens in input file: {input_file}')
 
-    # Create the output directory if it doesn't exist
-    os.makedirs(output_dir, exist_ok=True)
+        index = len(files_list)
+        raw_path = output_dir / f'{index}.txt'
+        lines_path = output_dir / f'{index}.txt.lines'
 
-    # Walk through the input directory
-    for root, dirs, files in os.walk(input_dir, topdown):
-        for name in files:
-            if name.endswith('.txt'):  # Now processing .txt files
-                try:
-                    input_file = os.path.join(root, name)
-                    output_file = '%s/%d.processed.txt' % (output_dir, count)  # New output filenames
-                    print(f"Processing: {output_file}")
-                    count += 1
+        shutil.copyfile(input_file, raw_path)
+        with lines_path.open('w', encoding='utf-8', newline='\n') as fout:
+            fout.write(processed_text + '\n')
 
-                    # Read the input file
-                    with open(input_file, 'r', encoding='utf-8') as f:
-                        text = f.read()
+        files_list.append(input_file)
+        print(f'Processing: {input_file} -> {lines_path.name}')
 
-                    # Preprocess the text (remove empty lines and tokenize)
-                    processed_text = preprocess_text(text)
+    # Use the current Python 3 interpreter, not a legacy shebang or shell.
+    postprocessor = Path(__file__).resolve().parent / 'bin' / 'write_line.py'
+    subprocess.run(
+        [sys.executable, str(postprocessor), str(output_dir)],
+        check=True
+    )
 
-                    # Write the processed text to the output file
-                    with open(output_file, 'w', encoding='utf-8') as f_out:
-                        f_out.write(processed_text)
+    with (output_dir / 'fileinfo.txt').open(
+            'w', encoding='utf-8', newline='\n') as fout:
+        for index, source in enumerate(files_list):
+            fout.write(f'{index}\t{source}\n')
 
-                    # Add the processed file to the files list
-                    files_list.append(input_file)
-
-                except Exception as e:
-                    print(f"Error processing file {input_file}: {str(e)}")
-                    continue
-
-    # Write file information to the output directory
-    try:
-        with open(f'{output_dir}/fileinfo.txt', 'w', encoding='utf-8') as fout:
-            for i in range(len(files_list)):
-                fout.write(f'{i}\t{files_list[i]}\n')
-    except Exception as e:
-        print(f"Error writing file info: {str(e)}")
-
-    # Optionally, run any post-processing scripts if necessary
-    try:
-        os.system('./bin/write_line.py %s' % output_dir)
-    except Exception as e:
-        print(f"Error executing write_line.py script: {str(e)}")
-
-    print('All files processed:', len(files_list))
+    print(f'All files processed: {len(files_list)}')
+    return len(files_list)
 
 
 if __name__ == '__main__':
-    if len(sys.argv) < 3:
-        print('./walk.py input_dir output_dir\n')
-        sys.exit()
-
-    walk_dir(sys.argv[1], sys.argv[2])
-
-
+    parser = argparse.ArgumentParser(
+        description='Preprocess text for DiscrimText Naturalness computation.'
+    )
+    parser.add_argument('input_dir', help='Directory containing source .txt files')
+    parser.add_argument('output_dir', help='New or empty output directory')
+    args = parser.parse_args()
+    walk_dir(args.input_dir, args.output_dir)
