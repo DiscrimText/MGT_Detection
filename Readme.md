@@ -116,8 +116,7 @@ Compute the required features for each text sample:
 - **Data-Complete Performance:** Token-level prediction accuracy obtained from text-completion models (e.g., ChatGPT-3.5 and Claude-2) by predicting the missing continuation of a passage.
 - **Back-Translation Similarity:** Semantic consistency measured by translating the text to a pivot language and back to the original language, followed by embedding similarity calculation.
 
-The extracted features should be stored in an Excel file containing the following columns:
-
+The extracted features should be stored in an Excel file along with their corresponding class labels.
 
 
 ### 2. **Human-Reference Modeling and Machine-Generated Text Detection**
