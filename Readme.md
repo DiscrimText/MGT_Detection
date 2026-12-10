@@ -14,7 +14,7 @@ DiscrimText is a novel approach for detecting machine-generated text (MGT) produ
 - NVIDIA GPU with CUDA support
 - Python >= 3.10
 - Install required packages using:
-
+ 
 ```bash
 pip install -r requirements.txt
 ```
