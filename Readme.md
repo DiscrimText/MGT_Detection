@@ -1,5 +1,5 @@
 # Detecting Machine-Generated Text via Difficulty-Conditioned Human-Reference Modeling
-![Framework_overview](Overview_Discrimtext.PNG)
+![Framework_overview](overview.png)
  
 
 DiscrimText is a novel approach for detecting machine-generated text (MGT) produced by large language models (LLMs). Unlike traditional detection methods, DiscrimText models human-reference behavior using four complementary measurements:
