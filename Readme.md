@@ -126,13 +126,14 @@ DiscrimText does not train a classifier using machine-generated samples. Instead
 - Train two Ridge regression functions:
   - $F_1(N,C)$ to estimate expected Data-Complete Performance.
   - $F_2(N,C)$ to estimate expected Back-Translation Similarity.
-- Estimate human residual variability and calibrate the anomaly threshold using a disjoint human-written calibration set.
+- Estimate human residual variability using five-fold out-of-fold prediction on the human reference-fitting set.
+- Calibrate the anomaly threshold using a disjoint human-written calibration set.
 - Detect machine-generated text by measuring positive deviations from human-reference expectations.
 
 To perform machine-generated text detection, run:
 
 ```bash
-python DiscrimText.py --train_excel train_features.xlsx --test_excel test_features.xlsx --output_excel results.xlsx
+python Discrimtext.py --train_excel train_features.xlsx --test_excel test_features.xlsx --output_excel results.xlsx
 ```
 
 
