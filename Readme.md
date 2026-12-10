@@ -100,7 +100,7 @@ python Text_completion_accuracy.py --input_dir "path/to/.txt/files" --output_fil
 #### 4. `Back-Translation Similarity`
 To compute the Back-Translation Similarity between an original text and its back-translated version, use the following command.
 ```bash
-python Back_translation_similarity_text.py /path/to/input/folder/input_dataset.xlsx /path/to/output/folder/output_results.xlsx
+python Back_translation_similarity_text.py /path/to/input_dataset.txt /path/to/output_results.txt ar
 ```
 
 
