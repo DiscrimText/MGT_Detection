@@ -73,7 +73,7 @@ To train the N-gram model and compute the naturalness, you can use the code prov
 #### 2. `Complexity`
 To compute the Flesch-Kincaid Complexity of text use the following command.
 ```bash
-python Flesch_kincaid_complexity.py /path/to/input/folder --output_folder /path/to/output/folder
+python Flesch_kincaid_complexity.py /path/to/input/folder /path/to/output_results.xlsx
 ```
 #### 3. `Performance`
 
