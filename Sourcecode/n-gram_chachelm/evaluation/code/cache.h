@@ -6,6 +6,7 @@
 #include <vector>
 #include <queue>
 #include <ctime>
+#include <stdexcept>
 
 #include "utility.h"
 #include "ngram.h"
@@ -42,12 +43,14 @@ public:
 
     void Delete(const string& token)
     {
-        m_count -= 1;
         map<string, int>::iterator iter = m_tokens.find(token);
-        if (iter != m_tokens.end())
+        if (iter == m_tokens.end() || iter->second <= 0 || m_count <= 0)
         {
-            iter->second -= 1;
+            throw logic_error("Invalid cache token deletion");
         }
+
+        --m_count;
+        --iter->second;
 
         if (iter->second == 0)
         {
@@ -180,10 +183,16 @@ public:
         for (int i=n; i>=m_min_order-1; --i)
         {
             GetLastNWords(prefix, i, new_prefix);
-            m_records[new_prefix].Delete(token);
-            if (m_records[new_prefix].GetCount() == 0)
+            map<string, Record>::iterator iter = m_records.find(new_prefix);
+            if (iter == m_records.end())
             {
-                m_records.erase(m_records.find(new_prefix));
+                throw logic_error("Invalid cache context deletion");
+            }
+
+            iter->second.Delete(token);
+            if (iter->second.GetCount() == 0)
+            {
+                m_records.erase(iter);
             }
         }
     }
@@ -191,6 +200,9 @@ public:
     void Clear()
     {
         m_records.clear();
+        // Remove queued entries as well as context counts.
+        queue<pair<string, string> > empty_queue;
+        m_cache_queue = empty_queue;
     }
 
     void UpdateCandidates(const string& prefix, const float cache_lambda, const bool cache_dynamic_lambda, vector<Word>& candidates)
@@ -273,6 +285,7 @@ public:
                 return i+1;
             }
         }
+        return 0;
     }
 
     int GetCount(const string& prefix)
@@ -304,12 +317,10 @@ public:
             map<string, Record>::iterator iter = m_records.find(new_prefix);
             if (iter != m_records.end())
             {
-                int count = iter->second.Find(token);
-
-                if (count != 0)
-                {
-                    return count;
-                }
+                // Use the same longest available context as GetCount(prefix).
+                // An unseen token has zero count in this context. Do not
+                // back off independently to a shorter context.
+                return iter->second.Find(token);
             }
         }
 
