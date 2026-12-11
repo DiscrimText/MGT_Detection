@@ -737,6 +737,155 @@ def main(args):
     )
 
 
+# Optional one-component-at-a-time ablation study.
+
+N, C, P, S = (NATURALNESS_COLUMN, COMPLEXITY_COLUMN,
+              PERFORMANCE_COLUMN, SIMILARITY_COLUMN)
+
+# A configuration specifies conditioning features and retained outcomes.
+CONFIGURATIONS = (
+    ("Full Model", (N, C), (P, S)),
+    ("w/o Naturalness", (C,), (P, S)),
+    ("w/o Text Complexity", (N,), (P, S)),
+    ("w/o Data-Complete Performance", (N, C), (S,)),
+    ("w/o Back-Translation Similarity", (N, C), (P,)),
+)
+
+
+def fit_configuration(reference, features, outcomes, bounds, oof_seed):
+    fitted = {}
+    for outcome in outcomes:
+        fitted[outcome] = train_reference_function(
+            reference[list(features)], reference[outcome],
+            bounds[outcome], oof_seed,
+        )
+    return fitted
+
+
+def anomaly_score(data, features, fitted, bounds):
+    """Mean of positive standardized residuals for retained outcomes."""
+    x = data[list(features)]
+    deviations = []
+    for outcome, (model, sigma) in fitted.items():
+        expected = np.clip(model.predict(x), *bounds[outcome])
+        z = (data[outcome].to_numpy() - expected) / (sigma + EPSILON)
+        deviations.append(np.maximum(z, 0.0))
+    scores = np.mean(np.stack(deviations, axis=0), axis=0)
+    if not np.isfinite(scores).all():
+        raise ValueError("Nonfinite anomaly scores.")
+    return scores
+
+
+def run_ablation(args):
+    output = Path(args.output_excel)
+    inputs = {Path(args.train_excel).resolve(), Path(args.test_excel).resolve()}
+    if output.resolve() in inputs:
+        raise ValueError("Output must not overwrite input datasets.")
+    if output.suffix.lower() != ".xlsx":
+        raise ValueError("Use an .xlsx output file.")
+
+    human_train = load_features(args.train_excel, "Training",
+                                args.similarity_min, human_only=True)
+    test = load_features(args.test_excel, "Testing", args.similarity_min)
+    if len(human_train) < 8:
+        raise ValueError("At least 8 human training rows are required.")
+    if args.document_id_column:
+        check_document_overlap(human_train, test, args.document_id_column)
+    else:
+        warnings.warn("Source-document disjointness is not verified. "
+                      "Provide --document_id_column if available.")
+
+    labels = test[SOURCE_COLUMN].eq(MACHINE_LABEL).astype(int).to_numpy()
+    bounds = {P: (0, 1), S: (args.similarity_min, 1)}
+    run_rows, split_rows, fit_rows, prediction_rows = [], [], [], []
+    metadata = {"Generator": args.generator or "Not specified",
+                "Completer": args.completer or "Not specified"}
+
+    for seed in RANDOM_SEEDS:
+        # Generate one partition per seed, reused for all five configurations.
+        reference, calibration = train_test_split(
+            human_train, test_size=0.25, random_state=seed,
+        )
+        for partition, data in (("Reference", reference),
+                                ("Calibration", calibration)):
+            for idx in data.index:
+                row = {"Seed": seed, "Training_Row": idx, "Partition": partition}
+                if args.document_id_column:
+                    row["Document_ID"] = data.loc[idx, args.document_id_column]
+                split_rows.append(row)
+
+        for name, features, outcomes in CONFIGURATIONS:
+            # Fit only retained outcomes using only retained conditioning features.
+            fitted = fit_configuration(reference, features, outcomes,
+                                       bounds, args.oof_seed)
+            calibration_scores = anomaly_score(calibration, features, fitted, bounds)
+            threshold = float(np.quantile(calibration_scores, 1 - ALPHA,
+                                          method="linear"))
+            calibration_fpr = float(np.mean(calibration_scores > threshold))
+            scores = anomaly_score(test, features, fitted, bounds)
+            predictions = (scores > threshold).astype(int)
+            metrics = evaluate(labels, predictions, scores)
+            run_rows.append({**metadata, "Configuration": name, "Seed": seed,
+                             "Threshold": threshold, "Calibration_FPR": calibration_fpr,
+                             **metrics})
+
+            for outcome, (model, sigma) in fitted.items():
+                ridge = model.named_steps["ridge"]
+                scaler = model.named_steps["scaler"]
+                fit = {"Configuration": name, "Seed": seed, "Outcome": outcome,
+                       "Reference_N": len(reference), "Calibration_N": len(calibration),
+                       "Lambda": float(ridge.alpha_), "Sigma": sigma,
+                       "Intercept": float(ridge.intercept_)}
+                for j, feature in enumerate(features):
+                    fit[f"Coefficient_{feature}"] = float(ridge.coef_[j])
+                    fit[f"Mean_{feature}"] = float(scaler.mean_[j])
+                    fit[f"Scale_{feature}"] = float(scaler.scale_[j])
+                fit_rows.append(fit)
+
+            pred = pd.DataFrame({"Configuration": name, "Seed": seed,
+                                 "Test_Row": test.index.to_numpy(),
+                                 "Source": test[SOURCE_COLUMN].to_numpy(),
+                                 "Anomaly Score": scores,
+                                 "Prediction": np.where(predictions == 1, "MGT", "HCT")})
+            if args.document_id_column:
+                pred["Document_ID"] = test[args.document_id_column].to_numpy()
+            prediction_rows.append(pred)
+            print(f"Seed {seed} | {name} | AUC={100 * metrics['AUC']:.2f}%")
+
+    runs = pd.DataFrame(run_rows)
+    summary_rows = []
+    for name, _, _ in CONFIGURATIONS:
+        subset = runs.loc[runs["Configuration"].eq(name), METRICS]
+        summary_rows.append({"Configuration": name, **metadata, "Runs": len(subset),
+                             **{f"{m} (%)": 100 * subset[m].mean() for m in METRICS},
+                             **{f"{m} SD (pp)": 100 * subset[m].std(ddof=1) for m in METRICS}})
+    summary = pd.DataFrame(summary_rows)
+    table2 = summary[["Configuration", "Generator", "Completer", "AUC (%)"]].copy()
+    settings = pd.DataFrame({"Setting": ["Generator", "Completer", "Seeds", "OOF seed",
+        "OOF folds", "Reference fraction", "Calibration alpha", "Quantile method",
+        "Similarity minimum", "Ridge grid", "Summary SD ddof", "Human training N",
+        "Human test N", "Machine test N", "Document ID column", "Split strategy",
+        "Train workbook", "Test workbook"],
+        "Value": [metadata["Generator"], metadata["Completer"], str(RANDOM_SEEDS),
+                  args.oof_seed, 5, 0.75, ALPHA, "linear", args.similarity_min,
+                  "30 logspace(-4,4)", 1, len(human_train), int((labels == 0).sum()),
+                  int((labels == 1).sum()), args.document_id_column or "Not verified",
+                  "Row-level, matching the full detector; source overlap check optional",
+                  str(args.train_excel), str(args.test_excel)]})
+    output.parent.mkdir(parents=True, exist_ok=True)
+    with pd.ExcelWriter(output, engine="openpyxl") as writer:
+        table2.to_excel(writer, sheet_name="Ablation_Results", index=False)
+        summary.to_excel(writer, sheet_name="Summary", index=False)
+        runs.to_excel(writer, sheet_name="Per_Run_Metrics", index=False)
+        pd.concat(prediction_rows, ignore_index=True).to_excel(writer, sheet_name="Predictions", index=False)
+        pd.DataFrame(fit_rows).to_excel(writer, sheet_name="Reference_Parameters", index=False)
+        pd.DataFrame(split_rows).to_excel(writer, sheet_name="Split_Manifest", index=False)
+        settings.to_excel(writer, sheet_name="Settings", index=False)
+    print("\n===== DiscrimText: Ablation Results: AUC (%) =====")
+    print(table2.to_string(index=False, float_format=lambda x: f"{x:.2f}"))
+    print(f"\nResults saved to: {output}")
+
+
 if __name__ == "__main__":
 
     parser = argparse.ArgumentParser(
@@ -798,6 +947,15 @@ if __name__ == "__main__":
         help="Optional document overlap validation"
     )
 
+    parser.add_argument(
+        "--ablation",
+        action="store_true",
+        help="Evaluate the full model and four component removals"
+    )
+
     args = parser.parse_args()
 
-    main(args)
+    if args.ablation:
+        run_ablation(args)
+    else:
+        main(args)
