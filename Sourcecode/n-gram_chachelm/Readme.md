@@ -17,7 +17,7 @@
 
 ## Overview
 
-This project preprocesses text files, trains a language model using n-grams, and evaluates the model's performance through 10-fold cross-validation.
+This component preprocesses text, trains n-gram language models and computes token-level cross-entropy using a global model and a local cache. The inherited training script supports 10-fold cross-validation; this is separate from DiscrimText's five-seed detector evaluation.
 
 ## Prerequisites
 
@@ -35,28 +35,24 @@ The Naturalness component uses a separate environment due to its legacy dependen
 
 1. **Extract Text Files**: Ensure all text files are in a directory called `input_dir`.
 
-2. **Run Preprocessing Script**:
+2. **Run Preprocessing Script**: From the `preprocess/` directory, with a new or empty output directory:
     ```bash
-    ./walk.py input_dir output_dir
+    python3 walk.py input_dir output_dir
     ```
     - `output_dir` will contain:
         - `0.txt`: Un-tokenized text.
         - `0.txt.lines`: Tokenized text stored in lines.
-        - `0.txt.tokens`: Tokenized text written in a single line (for training LM).
-
-3. **Modify Lexer for Other Formats**: (Optional)
-    - To process other types of text or formats, modify the lexer in `walk.py`:
-        ```python
-        os.system('python process_text.py %s' % output)
-        ```
+        - `0.txt.tokens`: Tokenized text grouped into lines by the legacy buffering procedure (for training LM).
 
 ## Evaluation
 
 ### Step 2: Prepare Evaluation Directory
 
+From the `n-gram_chachelm` directory, after preprocessing in `preprocess/`:
+
 1. **Rename Output Folder**:
     ```bash
-    mv output_dir files
+    mv preprocess/output_dir files
     ```
 
 2. **Create Evaluation Directory Structure**:
@@ -78,7 +74,8 @@ The Naturalness component uses a separate environment due to its legacy dependen
    ```
 
    - `3` denotes the order of the global n-gram model.
-   - The legacy training script requires Python 2.7 and the SRILM toolkit.
+   - The legacy training script requires Python 2.7 and working SRILM binaries.
+   - The script creates fold-specific language models. For DiscrimText evaluation, use the global ARPA model fitted on the designated external reference corpus, without evaluation-document overlap. Do not train on held-out evaluation texts. Record the exact reference corpus, training command and model file used; the inherited fold-training command is not by itself an exact reproduction of the paper's reference model.
 
 ## Testing
 
@@ -133,12 +130,13 @@ The Naturalness component uses a separate environment due to its legacy dependen
 
 5. **Naturalness Configuration for DiscrimText**:
 
-   To compute cross-entropy using the global n-gram and local cache configuration described in DiscrimText, execute:
+   To compute cross-entropy with the corrected global n-gram and local cache implementation, execute (replace the example paths with actual paths):
 
    ```bash
-   ./completion -INPUT_FILE <input_file> \
-   -NGRAM_FILE <ngram_model_file> \
+   ./completion -INPUT_FILE "path/to/document.txt.tokens" \
+   -NGRAM_FILE "path/to/reference.3grams" \
    -NGRAM_ORDER 3 \
+   -BACKOFF \
    -CACHE \
    -CACHE_ORDER 6 \
    -WINDOW_CACHE \
@@ -147,13 +145,15 @@ The Naturalness component uses a separate environment due to its legacy dependen
    -ENTROPY
    ```
 
-   The experimental configuration uses:
+   The corrected configuration uses:
 
    - Global n-gram order: 3
    - Local cache order: 6
    - Sliding cache window: 500 tokens
-   - Dynamic interpolation weighting
+   - Dynamic interpolation weighting (gamma = 1)
+   - ARPA backoff enabled
 
+   The output `Entropy` is the mean negative log2 token probability (in bits per token). For independent documents, run the command separately or use `-FILES` with one tokenized document path per line. The local cache is reset for each document. Keep the original experimental artifacts separate from this corrected implementation; recompute features and downstream results before claiming numerical equivalence with the reported experiments. The exact transformation from entropy to the paper's Naturalness feature, if any, must match the experimental procedure.
 6. **Example Scripts**:
 
    Refer to `entropy.bat` and `suggestion.bat` for additional examples of cross-entropy computation and text suggestions. Use the configuration specified above for DiscrimText experiments.
