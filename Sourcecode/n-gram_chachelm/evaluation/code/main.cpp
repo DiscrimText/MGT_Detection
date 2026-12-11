@@ -1,4 +1,5 @@
-#include <iostream>  
+#include <iostream>
+#include <exception>  
 
 #include "suggestion.h"
 
@@ -59,17 +60,20 @@ int main(int argc, const char* argv[])
         return 1;
     }
 
-    if (!Data::ReadConfig(argc, argv))
+    try
     {
-        cout << help_info << endl;
+        if (!Data::ReadConfig(argc, argv))
+        {
+            cout << help_info << endl;
+            return 1;
+        }
+        Suggestion suggestion;
+        suggestion.Process();
+    }
+    catch (const std::exception& error)
+    {
+        cerr << "Error: " << error.what() << endl;
         return 1;
     }
-
-    Suggestion suggestion;
-    suggestion.Process();
-        
-	return 0;
+    return 0;
 }
-
-
-

@@ -1,4 +1,6 @@
-#include "suggestion.h" 
+#include "suggestion.h"
+#include <stdexcept>
+#include <limits>
 
 void Suggestion::Process()
 {
@@ -13,6 +15,7 @@ void Suggestion::Process()
     if (Data::DEBUG)
     {
         m_fout.open(Data::OUTPUT_FILE.c_str());
+        if (!m_fout) throw runtime_error("Cannot open debug output: " + Data::OUTPUT_FILE);
     }
 
     if (Data::FILES)
@@ -21,8 +24,11 @@ void Suggestion::Process()
     }
     else
     {
+        Data::CACHE.Clear();
         DealFile(Data::INPUT_FILE);
     }
+
+    if (m_total_number <= 0) throw runtime_error("No tokens evaluated");
 
     cout << "Total tokens: " << m_total_number << endl;
     if (Data::ENTROPY)
@@ -40,32 +46,39 @@ void Suggestion::Process()
 
 void Suggestion::DealFiles()
 {
-    vector<string> input_files;
-    ifstream fin(Data::INPUT_FILE.c_str());
-    string line;
-    while (getline(fin, line))
-    {
-        input_files.push_back(line);
-    }
-    fin.close();
-
     ifstream fin_list(Data::INPUT_FILE.c_str());
+    if (!fin_list) throw runtime_error("Cannot open input file list: " + Data::INPUT_FILE);
 
     ofstream fout_file_measures((Data::INPUT_FILE+".file.measures").c_str());
+    if (!fout_file_measures) throw runtime_error("Cannot open per-file measures output");
 
     ifstream fin_scope_list;
     if (Data::USE_RELATED_FILE)
     {
         fin_scope_list.open(Data::SCOPE_FILE.c_str());
+        if (!fin_scope_list) throw runtime_error("Cannot open scope list: " + Data::SCOPE_FILE);
     }
 
     string file_name;
     string scope_file_name;
     while (getline(fin_list, file_name))
     {
-        ifstream fin(file_name.c_str());
-        getline(fin_scope_list, scope_file_name);
-        ReadScope(scope_file_name);
+        if (!file_name.empty() && file_name[file_name.size()-1] == '\r')
+            file_name.erase(file_name.size()-1);
+        if (file_name.find_first_not_of(" \t") == string::npos)
+            throw runtime_error("Empty path in input file list");
+
+        // Each document starts with an independent local cache. Related
+        // file priming, if explicitly requested, occurs after this reset.
+        Data::CACHE.Clear();
+        if (Data::USE_RELATED_FILE)
+        {
+            if (!getline(fin_scope_list, scope_file_name))
+                throw runtime_error("Missing scope entry for: " + file_name);
+            if (!scope_file_name.empty() && scope_file_name[scope_file_name.size()-1] == '\r')
+                scope_file_name.erase(scope_file_name.size()-1);
+            ReadScope(scope_file_name);
+        }
 
         if (Data::USE_RELATED_FILE)
         {
@@ -82,10 +95,7 @@ void Suggestion::DealFiles()
 
         DealFile(file_name);
 
-        if (Data::USE_FILE_CACHE)
-        {
-            Data::CACHE.Clear();
-        }
+        Data::CACHE.Clear();
 
         if (Data::ENTROPY)
         {
@@ -99,7 +109,8 @@ void Suggestion::DealFiles()
                                << (float)m_file_top10_correct/m_file_total_number << endl;
         }
     }
-
+    if (fin_list.bad() || !fout_file_measures)
+        throw runtime_error("Error reading file list or writing measures");
 }
 
 void Suggestion::DealFile(const string& input_file)
@@ -117,6 +128,7 @@ void Suggestion::DealFile(const string& input_file)
     tokens.push_back("<s>");
     
     ifstream fin(input_file.c_str());
+    if (!fin) throw runtime_error("Cannot open input document: " + input_file);
     string line, token;
     while (getline(fin, line))
     {
@@ -128,6 +140,9 @@ void Suggestion::DealFile(const string& input_file)
         }
     }
     
+
+    if (fin.bad()) throw runtime_error("Error reading input document: " + input_file);
+    if (tokens.size() <= 1) throw runtime_error("Empty input document: " + input_file);
 
     // analysis the tokens
     // common usage
@@ -270,48 +285,66 @@ float Suggestion::GetProbability(const string& prefix,
                                  const string& token, 
                                  string& debug_info)
 {
-    float prob = 0.0;
     debug_info.clear();
 
-    if (!Data::USE_CACHE_ONLY)
+    // Ngram::GetProbability returns a base-2 logarithm, not a linear probability.
+    const float global_logp = Data::USE_CACHE_ONLY
+        ? Data::NGRAM->m_unk_prob
+        : Data::NGRAM->GetProbability(prefix, token, Data::USE_BACKOFF);
+
+    if (global_logp != global_logp || global_logp > 0.0f ||
+        global_logp == -numeric_limits<float>::infinity())
+        throw runtime_error("Invalid global log2 probability for token: " + token);
+
+    if (Data::DEBUG && !Data::USE_CACHE_ONLY)
+        debug_info = "ngram prob: " + to_string(pow(2.0, global_logp));
+
+    if (!Data::USE_CACHE) return global_logp;
+
+    const int cache_count = Data::CACHE.GetCount(cache_prefix);
+    if (cache_count < 0) throw runtime_error("Negative cache context count");
+    if (cache_count == 0) return global_logp;
+
+    const int token_count = Data::CACHE.GetCount(cache_prefix, token);
+    if (token_count < 0 || token_count > cache_count)
+        throw runtime_error("Inconsistent cache counts for token: " + token);
+
+    double cache_weight = Data::CACHE_LAMBDA;
+    double global_weight = 1.0 - cache_weight;
+    if (Data::CACHE_DYNAMIC_LAMBDA)
     {
-        prob = Data::NGRAM->GetProbability(prefix, token, Data::USE_BACKOFF);
-        if (Data::DEBUG)
-        {
-            debug_info = "ngram prob: " + to_string(pow(2, prob));
-        }
+        // gamma = 1; calculate each weight directly to avoid cancellation.
+        global_weight = 1.0 / (static_cast<double>(cache_count) + 1.0);
+        cache_weight = static_cast<double>(cache_count) * global_weight;
+    }
+    if (Data::USE_CACHE_ONLY)
+    {
+        global_weight = 0.0;
+        cache_weight = 1.0;
+    }
+    if (!(cache_weight >= 0.0 && cache_weight <= 1.0) ||
+        !(global_weight >= 0.0 && global_weight <= 1.0))
+        throw runtime_error("Invalid interpolation weight");
+
+    if (Data::DEBUG)
+        debug_info += ", in cache: " + to_string(token_count) + "/" + to_string(cache_count);
+
+    // No cache contribution: compute in log space, avoiding underflow.
+    if (token_count == 0 || cache_weight == 0.0)
+    {
+        if (global_weight > 0.0)
+            return static_cast<float>(global_logp + log(global_weight) / log(2.0));
+        // Legacy unknown-token fallback for a pure-cache configuration.
+        return Data::NGRAM->m_unk_prob;
     }
 
-    if (Data::USE_CACHE)
-    {
-        int cache_count = Data::CACHE.GetCount(cache_prefix);
-        if (cache_count != 0)
-        {
-            float cache_discount = Data::CACHE_LAMBDA;
-            if (Data::CACHE_DYNAMIC_LAMBDA)
-            {
-                //P(cnd) = 1/(cache_count+1)*P(lm) + cache_count/(cache_count+1)*P(cache)
-                cache_discount = (float)cache_count/(cache_count+1);
-            }
+    const double cache_p = static_cast<double>(token_count) / cache_count;
+    const double mixture = global_weight * pow(2.0, global_logp) + cache_weight * cache_p;
+    // Reject invalid probabilities rather than clipping them.
+    if (!(mixture > 0.0 && mixture <= 1.0))
+        throw runtime_error("Invalid interpolated probability for token: " + token);
 
-            float ngram_discount = 1-cache_discount;
-
-            int ngram_count = Data::CACHE.GetCount(cache_prefix, token);
-            prob = ngram_discount * pow(2, prob) + cache_discount * ((float)ngram_count/cache_count);
-            debug_info += ", in cache: " + to_string(ngram_count) + "/" + to_string(cache_count);
-            
-            if (prob > 0.0)
-            {
-                prob = log2(prob);
-            }
-            else
-            {
-                prob = Data::NGRAM->m_unk_prob;
-            }
-        }
-    }
-
-    return prob;
+    return static_cast<float>(log(mixture) / log(2.0));
 }
 
 
@@ -351,6 +384,7 @@ void Suggestion::ReadScope(const string& scope_file_name)
     m_related_files.clear();
 
     ifstream fin(scope_file_name.c_str());
+    if (!fin) throw runtime_error("Cannot open scope file: " + scope_file_name);
     string line;
 
     vector<string> items;
