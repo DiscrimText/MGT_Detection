@@ -74,15 +74,17 @@ public:
 
     float m_unk_prob;
 private:
-    // for prediction task
-    // the vector that stores the candidates word given all n-grams (i.e., 1-grams, 2-grams, ..., (n-1)-grams)
-    vector<map<string, vector<Word> > > m_ngrams_list;
+    void Load(const string& ngramFile, int order);
+    float BackoffWeight(const string& context) const;
+    string NormalizePrefix(const string& prefix) const;
+    float LookupProbability(const string& prefix, const string& token,
+                            bool use_backoff) const;
 
-    // for calculating the cross entropy
-    // the map that stores the candidates word given all n-grams (i.e., 1-grams, 2-grams, ..., (n-1)-grams)
+    int m_order;
+    int m_beam_size;
+    // Log2 conditional probabilities, indexed by context length.
     vector<map<string, map<string, float> > > m_ngrams_map;
+    // Log2 ARPA backoff weights, indexed by complete context.
+    map<string, float> m_backoff_weights;
 };
 #endif
-
-
-

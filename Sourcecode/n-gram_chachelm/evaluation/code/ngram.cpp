@@ -1,269 +1,219 @@
-#include "ngram.h" 
+#include "ngram.h"
+#include <stdexcept>
+#include <cstdlib>
+#include <cerrno>
+#include <limits>
 
-Ngram::Ngram(const string& ngramFile,
-             const int order,
-             const int beam_size)
+namespace
 {
-    // we ingore the 1-grams, because 1-grams give no prefix
-    // we may improve this in the future
-    m_ngrams_list.resize(order);
+    typedef map<string, float> TokenMap;
+    typedef map<string, TokenMap> ContextMap;
 
+    // Parse a numeric ARPA field without silently treating bad input as zero.
+    float ReadLog10(const string& value, bool probability)
+    {
+        char* end = NULL;
+        errno = 0;
+        double x = strtod(value.c_str(), &end);
+        if (end == value.c_str() || *end != '\0' || errno == ERANGE ||
+            x != x || x == numeric_limits<double>::infinity() ||
+            x == -numeric_limits<double>::infinity() ||
+            (probability && x > 0.0))
+        {
+            throw runtime_error("Invalid ARPA log10 field: " + value);
+        }
+        double result = x * LOG_2_10;
+        if (result > numeric_limits<float>::max() ||
+            result < -numeric_limits<float>::max())
+            throw runtime_error("ARPA log value out of range: " + value);
+        return static_cast<float>(result);
+    }
+
+    string Trim(const string& value)
+    {
+        size_t first = value.find_first_not_of(" \t\r\n");
+        if (first == string::npos) return "";
+        return value.substr(first, value.find_last_not_of(" \t\r\n") - first + 1);
+    }
+
+    float CheckedLogProbability(float logp)
+    {
+        // Do not hide an invalid model or an incorrect backoff calculation.
+        if (logp != logp || logp > 0.0f ||
+            logp == -numeric_limits<float>::infinity())
+            throw runtime_error("Invalid computed n-gram log2 probability");
+        return logp;
+    }
+}
+
+Ngram::Ngram(const string& ngramFile, const int order, const int beam_size)
+    : m_unk_prob(-10.0f), m_order(order), m_beam_size(beam_size)
+{
+    if (beam_size <= 0) throw invalid_argument("Beam size must be positive");
+    Load(ngramFile, order);
+}
+
+Ngram::Ngram(const string& ngramFile, const int order)
+    : m_unk_prob(-10.0f), m_order(order), m_beam_size(0)
+{
+    Load(ngramFile, order);
+}
+
+void Ngram::Load(const string& ngramFile, int order)
+{
+    if (order <= 0) throw invalid_argument("N-gram order must be positive");
     ifstream fin(ngramFile.c_str());
-    /**
-    
-    **/
+    if (!fin) throw runtime_error("Cannot open language model: " + ngramFile);
+
+    m_ngrams_map.clear();
+    m_ngrams_map.resize(order);
+    m_backoff_weights.clear();
+    vector<size_t> loaded(order, 0);
+    int n = 0;
+    bool saw_data = false, saw_end = false;
+    string line;
 
     cout << "=================================================" << endl;
     cout << "Reading ngrams..." << endl;
-
-    string line;
-    vector<string> items;
-    vector<Word> words;
-    string prefix, last_prefix;
-    int n = -1;
     while (getline(fin, line))
     {
-        if (endswith(line, "-grams:"))
+        line = Trim(line);
+        if (line.empty()) continue;
+        if (line == "\\data\\") { saw_data = true; n = 0; continue; }
+        if (line == "\\end\\") { saw_end = true; break; }
+        if (line[0] == '\\' && endswith(line, "-grams:"))
         {
-            if (n > 0)
-            {
-                cout << n << "/" << order << " finished." << endl;
-            }
-            // push the words into the list, before changing the "n"
-            if (!words.empty())
-            {
-               // sort the words according to their probabilities
-               sort(words.rbegin(), words.rend());
-               if (words.size() > beam_size)
-               {
-                   words.resize(beam_size);
-               }
-               m_ngrams_list.at(n-1).insert(make_pair(last_prefix, words));
-            }
-            // here we don't need to update the last prefix
-            // because when "n" changes, the prefix must be different
-            words.clear();
-
-           // read the n of the current grams
-           n = atoi(line.substr(1, line.size()-8).c_str());
+            string number = line.substr(1, line.size() - 8);
+            char* end = NULL;
+            long parsed = strtol(number.c_str(), &end, 10);
+            if (end == number.c_str() || *end != '\0' || parsed <= 0 ||
+                parsed > numeric_limits<int>::max())
+                throw runtime_error("Invalid ARPA section: " + line);
+            n = static_cast<int>(parsed);
+            continue;
         }
-        else
+        if (n == 0 || n > order) continue;
+
+        // ARPA permits tabs or spaces between fields.
+        vector<string> fields;
+        Split(line, fields);
+        if (fields.size() != static_cast<size_t>(n + 1) &&
+            fields.size() != static_cast<size_t>(n + 2))
+            throw runtime_error("Malformed ARPA n-gram: " + line);
+
+        string gram, prefix;
+        for (int i = 1; i <= n; ++i)
         {
-            Split(line, "\t", items);
-            if (items.size() > 1)
-            {
-                Word word;
-                word.m_prob = atof(items.at(0).c_str());
-
-                if (items.size() > 2)
-                {
-                    // back-off penalty
-                    word.m_prob += atof(items.at(2).c_str());
-                }
-
-                word.m_prob = pow(10, word.m_prob);
-
-                GetFirstNWords(items.at(1), n-1, prefix);
-                GetLastNWords(items.at(1), 1, word.m_token);
-                if (prefix == last_prefix)
-                {
-                    words.push_back(word);
-                }
-                else
-                {
-                    if (!words.empty())
-                    {
-                       // sort the words according to their probabilities
-                       sort(words.rbegin(), words.rend());
-                       if (words.size() > beam_size)
-                       {
-                           words.resize(beam_size);
-                       }
-                       m_ngrams_list.at(n-1).insert(make_pair(last_prefix, words));
-                    }
-
-                    last_prefix = prefix;
-                    words.clear();
-                    words.push_back(word);
-                }
-            }
+            if (i > 1) gram += " ";
+            gram += fields[i];
         }
+        GetFirstNWords(gram, n - 1, prefix);
+        const string& token = fields[n];
+        float probability = ReadLog10(fields[0], true);
+        if (!m_ngrams_map[n-1][prefix].insert(make_pair(token, probability)).second)
+            throw runtime_error("Duplicate ARPA n-gram: " + gram);
+        ++loaded[n-1];
+
+        // This weight belongs to the FULL n-gram as a future context.
+        // It must not be added to the probability of that n-gram itself.
+        if (n < order && fields.size() == static_cast<size_t>(n + 2))
+            m_backoff_weights[gram] = ReadLog10(fields[n+1], false);
     }
-    
-    if (!words.empty())
+
+    if (fin.bad() || !saw_data || !saw_end)
+        throw runtime_error("Incomplete or invalid ARPA language model: " + ngramFile);
+    for (int i = 0; i < order; ++i)
     {
-       m_ngrams_list.at(n-1).insert(make_pair(last_prefix, words));
+        if (loaded[i] == 0)
+            throw runtime_error("Missing requested ARPA n-gram order: " + to_string(i + 1));
+        cout << i + 1 << "/" << order << " finished." << endl;
     }
-    
-    cout << n << "/" << order << " finished." << endl;
+
+    // Retain the original unknown-token floor if the model has no <unk>.
+    const TokenMap& unigrams = m_ngrams_map[0].find("")->second;
+    TokenMap::const_iterator unknown = unigrams.find("<unk>");
+    if (unknown != unigrams.end()) m_unk_prob = unknown->second;
 }
 
-bool Ngram::GetCandidates(const std::string& prefix, const bool use_backoff, vector<Word>& candidates)
+string Ngram::NormalizePrefix(const string& prefix) const
+{
+    vector<string> words;
+    Split(prefix, words);
+    string result;
+    size_t limit = static_cast<size_t>(m_order - 1);
+    size_t start = words.size() > limit ? words.size() - limit : 0;
+    for (size_t i = start; i < words.size(); ++i)
+    {
+        if (!result.empty()) result += " ";
+        result += words[i];
+    }
+    return result;
+}
+
+float Ngram::BackoffWeight(const string& context) const
+{
+    map<string, float>::const_iterator it = m_backoff_weights.find(context);
+    // An omitted ARPA backoff weight is log2(1) = 0.
+    return it == m_backoff_weights.end() ? 0.0f : it->second;
+}
+
+float Ngram::LookupProbability(const string& prefix, const string& token,
+                               bool use_backoff) const
+{
+    int n = CountWords(prefix);
+    const ContextMap& contexts = m_ngrams_map.at(n);
+    ContextMap::const_iterator context = contexts.find(prefix);
+    if (context != contexts.end())
+    {
+        TokenMap::const_iterator found = context->second.find(token);
+        if (found != context->second.end()) return found->second;
+    }
+
+    if (!use_backoff || n == 0) return m_unk_prob;
+
+    string shorter;
+    GetLastNWords(prefix, n - 1, shorter);
+    // Recursively shorten the context and accumulate the weights in log2 space.
+    return BackoffWeight(prefix) + LookupProbability(shorter, token, true);
+}
+
+float Ngram::GetProbability(const string& prefix, const string& token,
+                            const bool use_backoff)
+{
+    return CheckedLogProbability(LookupProbability(NormalizePrefix(prefix), token,
+                                                   use_backoff));
+}
+
+bool Ngram::GetCandidates(const string& prefix, const bool use_backoff,
+                          vector<Word>& candidates)
 {
     candidates.clear();
-
-    int n = CountWords(prefix);
-    // here n is the number of grams in the prefix, the real "n" should be n+1
-    // therefore, here we use "n" rather than "n-1"
-    map<string, vector<Word> >& ngram_map = m_ngrams_list.at(n);
-
-    map<string, vector<Word> >::iterator iter = ngram_map.find(prefix);
-    if (iter != ngram_map.end())
+    string context = NormalizePrefix(prefix);
+    float accumulated = 0.0f;
+    while (true)
     {
-        candidates = iter->second;
-        return true;
-    }
-    else
-    {
-        if (use_backoff)
+        int n = CountWords(context);
+        const ContextMap& contexts = m_ngrams_map.at(n);
+        ContextMap::const_iterator found = contexts.find(context);
+        if (found != contexts.end() && !found->second.empty())
         {
-            if (n < 1)
+            for (TokenMap::const_iterator it = found->second.begin();
+                 it != found->second.end(); ++it)
             {
-                // when n is less or equal to 1, we cannot do the back-off operation
-                return false;
+                float logp = CheckedLogProbability(accumulated + it->second);
+                candidates.push_back(Word(it->first, static_cast<float>(pow(2.0, logp))));
             }
-
-            string use_backoff_prefix;
-            GetLastNWords(prefix, n-1, use_backoff_prefix);
-
-            return GetCandidates(use_backoff_prefix, use_backoff, candidates);
+            sort(candidates.rbegin(), candidates.rend());
+            if (m_beam_size > 0 && candidates.size() > static_cast<size_t>(m_beam_size))
+                candidates.resize(m_beam_size);
+            return true;
         }
-        else
-        {
-            return false;
-        }
+        // Preserve the legacy suggestion policy: fall back only if the
+        // context has no candidates. Entropy uses token-specific backoff above.
+        if (!use_backoff || n == 0) return false;
+        accumulated += BackoffWeight(context);
+        string shorter;
+        GetLastNWords(context, n - 1, shorter);
+        context = shorter;
     }
 }
-
-
-Ngram::Ngram(const string& ngramFile,
-             const int order)
-{
-    // we ingore the 1-grams, because 1-grams give no prefix
-    // we may improve this in the future
-    m_ngrams_map.resize(order);
-
-    ifstream fin(ngramFile.c_str());
-    /**
-    
-    **/
-
-    cout << "=================================================" << endl;
-    cout << "Reading ngrams..." << endl;
-
-    string line;
-    vector<string> items;
-    map<string, float> words;
-    string prefix, last_prefix, token;
-    float prob;
-    int n = -1;
-    while (getline(fin, line))
-    {
-        if (endswith(line, "-grams:"))
-        {
-            if (n > 0)
-            {
-                cout << n << "/" << order << " finished." << endl;
-            }
-            // push the words into the list, before changing the "n"
-            if (!words.empty())
-            {
-               // sort the words according to their probabilities
-               m_ngrams_map.at(n-1).insert(make_pair(last_prefix, words));
-            }
-
-            // here we don't need to update the last prefix
-            // because when "n" changes, the prefix must be different
-            words.clear();
-
-           // read the n of the current grams
-           n = atoi(line.substr(1, line.size()-8).c_str());
-        }
-        else 
-        {
-            Split(line, "\t", items);
-            if (items.size() > 1)
-            {
-                prob = atof(items.at(0).c_str());
-
-                if (items.size() > 2)
-                {
-                    // back-off penalty
-                    prob += atof(items.at(2).c_str());
-                }
-
-                // word.m_prob = pow(10, word.m_prob);
-                prob = prob * LOG_2_10;
-
-                GetFirstNWords(items.at(1), n-1, prefix);
-                GetLastNWords(items.at(1), 1, token);
-
-                if (prefix == last_prefix)
-                {
-                    words[token] = prob;
-                }
-                else
-                {
-                    if (!words.empty())
-                    {
-                        m_ngrams_map.at(n-1).insert(make_pair(last_prefix, words));
-                    }
-
-                    last_prefix = prefix;
-                    words.clear();
-                    words[token] = prob;
-                }
-            }
-        }
-    }
-    
-    if (!words.empty())
-    {
-        m_ngrams_map.at(n-1).insert(make_pair(last_prefix, words));
-    }
-    
-    cout << n << "/" << order << " finished." << endl;
-
-    m_unk_prob = -10;
-    map<string, float>::iterator iter = m_ngrams_map.at(0)[""].find("<unk>");
-    if (iter != m_ngrams_map.at(0)[""].end())
-    {
-        m_unk_prob = iter->second;
-    }
-}
-
-float Ngram::GetProbability(const string& prefix, const string& token, const bool use_backoff)
-{   
-    int n = CountWords(prefix);
-    // here n is the number of grams in the prefix, the real "n" should be n+1
-    // therefore, here we use "n" rather than "n-1"
-    map<string, map<string, float> >& ngram_map = m_ngrams_map.at(n);
-    map<string, map<string, float> >::iterator iter = ngram_map.find(prefix);
-    if (iter != ngram_map.end())
-    {
-        map<string, float>::iterator iter1 = iter->second.find(token);
-        if (iter1 != iter->second.end())
-        {
-            return iter1->second;
-        }
-    }
-
-    // no record is found
-    if (use_backoff)
-    {
-        if (n == 0)
-        {
-            return m_unk_prob;
-        }
-
-        string backoff_prefix;
-        GetLastNWords(prefix, n-1, backoff_prefix);
-
-        return GetProbability(backoff_prefix, token, use_backoff);
-    }
-    
-    // the default value for the unknow n-grams
-    return m_unk_prob;
-}
-
-
