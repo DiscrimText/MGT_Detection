@@ -136,9 +136,3 @@ To perform machine-generated text detection, run:
 python Discrimtext.py --train_excel train_features.xlsx --test_excel test_features.xlsx --output_excel results.xlsx
 ```
 
-To perform the ablation study, run:
-
-```bash
-python Discrimtext.py --train_excel train_features.xlsx --test_excel test_features.xlsx --output_excel ablation_results.xlsx --ablation
-```
-
