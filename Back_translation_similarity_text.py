@@ -26,8 +26,9 @@ async def back_translation_similarity(
     back_translated_text = back_translated.text
 
     # Step 3: Generate embeddings
-    eorig = embedder.encode([text])[0]
-    ebt = embedder.encode([back_translated_text])[0]
+    eorig = embed_full_text(text)
+    ebt = embed_full_text(back_translated_text)
+    
 
     # Step 4: Compute cosine similarity
     similarity_score = cosine_similarity(
