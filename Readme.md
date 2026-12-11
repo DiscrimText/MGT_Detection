@@ -133,6 +133,6 @@ DiscrimText does not train a classifier using machine-generated samples. Instead
 To perform machine-generated text detection, run:
 
 ```bash
-python Discrimtext.py --train_excel train_features.xlsx --test_excel test_features.xlsx --output_excel results.xlsx
+python Discrimtext.py --train_excel train_features.xlsx --test_excel test_features.xlsx --output_excel results.xlsx 
 ```
 
