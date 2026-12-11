@@ -34,7 +34,7 @@ This repository contains instructions on how to classify Machine generated text 
 Use the N-gram text data to train the N-gram model using this link: [N-gram Text Data](https://www.kaggle.com/datasets/ltcmdrdata/plain-text-wikipedia-202011)
 
 #### 2. `Testing Datasets`
-Use the testing datasets to evaluate the detection performance of DiscrimText using this link: [Testing Datasets](https://drive.google.com/file/d/1JycItM9YG45SlBbnZxOYVhwfUIZBiM8b/view?usp=sharing)
+Use the testing datasets to evaluate the detection performance of DiscrimText using this link: [Testing Datasets](https://drive.google.com/drive/folders/1LAFNx1BRSh4RJ6HvXL6Q7ATdAuupolej?usp=sharing)
 
 - **Machine-Generated_text**:
     - **Summarize Text**:
