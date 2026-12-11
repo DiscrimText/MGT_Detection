@@ -78,7 +78,7 @@ To reproduce the experimental configuration, use the following command:
 ```bash
 ./completion -INPUT_FILE <input_file> \
 -NGRAM_FILE <ngram_model_file> \
--NGRAM_ORDER 3 -CACHE -CACHE_ORDER 6 \
+-NGRAM_ORDER 3 -BACKOFF -CACHE -CACHE_ORDER 6 \
 -WINDOW_CACHE -WINDOW_SIZE 500 \
 -CACHE_DYNAMIC_LAMBDA -ENTROPY
 ```
